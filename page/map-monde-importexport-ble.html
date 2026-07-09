@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>map monde import / export Blé</title>
+ <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+
+
+.container {
+  display: flex;
+}
+
+.controls {
+  width: 230px;
+  background: white;
+  padding: 15px;
+  border-right: 1px solid #ddd;
+}
+
+
+
+footer {
+    background: #333;
+    color: white;
+    text-align: center;
+    padding: 10px;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+.container {
+    flex: 1;
+    display: flex;
+}
+
+#map {
+    flex: 1;
+    height: 100%; /* important */
+}
+``
+
+</style>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+
+<!-- =========================================================
+     HEADER UNIQUE : MENU HAMBURGER + TITRE
+========================================================= -->
+<header class="site-header">
+
+    <!-- TOGGLE MENU -->
+  <input type="checkbox" id="menu-toggle">
+
+  <!-- BOUTON HAMBURGER -->
+  <label for="menu-toggle" class="menu-button" aria-label="Ouvrir le menu">☰</label>
+
+  <!-- MENU LATÉRAL COMPLET -->
+  <nav class="side-menu">
+
+    <!-- LOGO -->
+    <div class="menu-logo">
+      <img src="assets/lglogo.png" alt="Limagrain Europe">
+    </div>
+
+    <ul>
+
+      <!-- ACCUEIL -->
+      <li><a href="index.html">Accueil</a></li>
+
+      <!-- CARTES -->
+      <li class="has-submenu">
+        <input type="checkbox" id="cartes-toggle">
+        <label for="cartes-toggle" class="submenu-title">
+          Cartes <span class="arrow">▼</span>
+        </label>
+
+        <ul class="submenu">
+
+        <!-- ================= BLÉ ================= -->
+            <li class="has-submenu">
+            <input type="checkbox" id="ble-toggle">
+            <label for="ble-toggle" class="submenu-title level-2">
+              Blé<span class="arrow">▼</span>
+            </label>
+            <ul class="submenu">
+              <li><a href="ble.html">Indicateurs</a></li>
+            </ul>
+          </li>
+          </li>
+
+          <!-- ================= ORGE ================= -->
+          <li class="has-submenu">
+            <input type="checkbox" id="orge-toggle">
+            <label for="orge-toggle" class="submenu-title level-2">
+              Orge <span class="arrow">▼</span>
+            </label>
+            <ul class="submenu">
+              <li><a href="orge.html">Indicateurs</a></li>
+            </ul>
+          </li>
+
+          <!-- ================= BLÉ DUR ================= -->
+          <li class="has-submenu">
+            <input type="checkbox" id="bledur-toggle">
+            <label for="bledur-toggle" class="submenu-title level-2">
+              Blé dur <span class="arrow">▼</span>
+            </label>
+            <ul class="submenu">
+              <li><a href="bledur.html">Indicateurs</a></li>
+            </ul>
+          </li>
+
+        </ul>
+      </li>
+
+      <!-- INFOGRAPHIES -->
+      <li><a href="infographies.html">Infographies</a></li>
+
+    </ul>
+  </nav>
+
+  <!-- OVERLAY POUR FERMER LE MENU -->
+  <label for="menu-toggle" class="menu-overlay"></label>
+  <!-- TITRE -->
+  <h1>map monde import / export Blé</h1>
+
+</header>
+<div class="container">
+    <div class="controls">
+        <div>
+            📅 Année
+            <select id="year">
+              <option value="2025i">2024 / 2025 import</option>
+              <option value="2024i">2023 / 2024 import</option>
+              <option value="2023i">2022 / 2023 import</option>
+              <option value="2022i">2021 / 2022 import</option>
+              <option value="2021i">2020 / 2021 import</option>
+              <option value="2025e">2024 / 2025 export</option>
+              <option value="2024e">2023 / 2024 export</option>
+              <option value="2023e">2022 / 2023 export</option>
+              <option value="2022e">2021 / 2022 export</option>
+              <option value="2021">2020 / 2021 export</option>
+            </select>
+        </div>
+
+        <div>
+            🔎 Pays
+            <input type="text" id="countryFilter" placeholder="Tape un pays...">
+        </div>
+
+        <div>
+            🌍 Continent
+            <select id="continent">
+              <option value="world">Monde</option>
+              <option value="europe">Europe</option>
+              <option value="asia">Asie</option>
+              <option value="america">Amériques</option>
+              <option value="africa">Afrique</option>
+            </select>
+        </div>
+
+        <div id="legend-container"></div>
+    </div>
+
+    <div id="map"></div>
+</div>
+
+<script>
+const data2025import = [
+{c:"Afghanistan",v:4300,lat:33.9,lon:67.7,cont:"asia"},
+{c:"Albania",v:255,lat:41.3,lon:20.1,cont:"europe"},
+{c:"Algeria",v:9100,lat:28,lon:2.6,cont:"africa"},
+{c:"Angola",v:1521,lat:-11.2,lon:17.9,cont:"africa"},
+{c:"Argentina",v:13,lat:-38.4,lon:-63.6,cont:"america"},
+{c:"Armenia",v:398,lat:40.1,lon:45,cont:"asia"},
+{c:"Australia",v:223,lat:-25,lon:133,cont:"asia"},
+{c:"Azerbaijan",v:1550,lat:40.1,lon:47.5,cont:"asia"},
+{c:"Bahrain",v:140,lat:26,lon:50.5,cont:"asia"},
+{c:"Bangladesh",v:5800,lat:23.7,lon:90.4,cont:"asia"},
+{c:"Belarus",v:250,lat:53.7,lon:27.9,cont:"europe"},
+{c:"Benin",v:436,lat:9.3,lon:2.3,cont:"africa"},
+{c:"Bolivia",v:231,lat:-16.3,lon:-63.6,cont:"america"},
+{c:"Bosnia and Herzegovina",v:381,lat:43.9,lon:17.7,cont:"europe"},
+{c:"Brazil",v:7201,lat:-14.2,lon:-51.9,cont:"america"},
+{c:"Burkina Faso",v:356,lat:12.3,lon:-1.5,cont:"africa"},
+{c:"Burma",v:465,lat:21.9,lon:95.9,cont:"asia"},
+{c:"Cameroon",v:1150,lat:3.8,lon:11.5,cont:"africa"},
+{c:"Canada",v:610,lat:56.1,lon:-106.3,cont:"america"},
+{c:"Chad",v:215,lat:15.5,lon:18.7,cont:"africa"},
+{c:"Chile",v:1258,lat:-35.7,lon:-71.5,cont:"america"},
+{c:"China",v:4169,lat:35.8,lon:104.1,cont:"asia"},
+{c:"Colombia",v:1899,lat:4.5,lon:-74.1,cont:"america"},
+{c:"Congo (Brazzaville)",v:300,lat:-0.2,lon:15.8,cont:"africa"},
+{c:"Congo (Kinshasa)",v:570,lat:-4,lon:21.8,cont:"africa"},
+{c:"Costa Rica",v:304,lat:9.7,lon:-83.8,cont:"america"},
+{c:"Cote d'Ivoire",v:1012,lat:7.5,lon:-5.5,cont:"africa"},
+{c:"Cuba",v:325,lat:21.5,lon:-78,cont:"america"},
+{c:"Dominican Republic",v:764,lat:18.7,lon:-70.2,cont:"america"},
+{c:"Ecuador",v:2094,lat:-1.8,lon:-78.2,cont:"america"},
+{c:"Egypt",v:12428,lat:26.8,lon:30.8,cont:"africa"},
+{c:"El Salvador",v:397,lat:13.7,lon:-88.9,cont:"america"},
+{c:"Eritrea",v:358,lat:15.3,lon:39.8,cont:"africa"},
+{c:"Ethiopia",v:1580,lat:9.1,lon:40.5,cont:"africa"},
+{c:"European Union",v:10715,lat:50,lon:10,cont:"europe"},
+{c:"Fiji",v:173,lat:-17.7,lon:178.1,cont:"asia"},
+{c:"Gabon",v:139,lat:-0.8,lon:11.6,cont:"africa"},
+{c:"Georgia",v:493,lat:41.7,lon:44.8,cont:"asia"},
+{c:"Ghana",v:1043,lat:7.9,lon:-1,cont:"africa"},
+{c:"Guatemala",v:917,lat:15.7,lon:-90.2,cont:"america"},
+{c:"Guinea",v:578,lat:9.9,lon:-9.7,cont:"africa"},
+{c:"Guyana",v:47,lat:5,lon:-58.9,cont:"america"},
+{c:"Haiti",v:540,lat:19,lon:-72.7,cont:"america"},
+{c:"Honduras",v:374,lat:14.8,lon:-86.2,cont:"america"},
+{c:"Hong Kong",v:403,lat:22.3,lon:114.2,cont:"asia"},
+{c:"India",v:155,lat:20.6,lon:78.9,cont:"asia"},
+{c:"Indonesia",v:10452,lat:-0.8,lon:113.9,cont:"asia"},
+{c:"Iran",v:900,lat:32.4,lon:53.7,cont:"asia"},
+{c:"Iraq",v:2700,lat:33,lon:44,cont:"asia"},
+{c:"Israel",v:2100,lat:31,lon:35,cont:"asia"},
+{c:"Jamaica",v:177,lat:18.1,lon:-77.3,cont:"america"},
+{c:"Japan",v:5573,lat:36.2,lon:138.3,cont:"asia"},
+{c:"Jordan",v:1111,lat:31.2,lon:36.5,cont:"asia"},
+{c:"Kazakhstan",v:500,lat:48,lon:67,cont:"asia"},
+{c:"Kenya",v:2237,lat:-0.02,lon:37.9,cont:"africa"},
+{c:"Korea, North",v:70,lat:40.3,lon:127.5,cont:"asia"},
+{c:"Korea, South",v:4596,lat:36.5,lon:127.9,cont:"asia"},
+{c:"Kuwait",v:607,lat:29.3,lon:47.5,cont:"asia"},
+{c:"Kyrgyzstan",v:313,lat:41.2,lon:74.7,cont:"asia"},
+{c:"Lebanon",v:667,lat:33.8,lon:35.8,cont:"asia"},
+{c:"Lesotho",v:100,lat:-29.6,lon:28.2,cont:"africa"},
+{c:"Liberia",v:58,lat:6.4,lon:-9.3,cont:"africa"},
+{c:"Libya",v:1765,lat:26.3,lon:17.2,cont:"africa"},
+{c:"Madagascar",v:443,lat:-18.8,lon:46.9,cont:"africa"},
+{c:"Malawi",v:201,lat:-13.3,lon:34.3,cont:"africa"},
+{c:"Malaysia",v:1981,lat:4.2,lon:101.9,cont:"asia"},
+{c:"Mali",v:370,lat:17.6,lon:-3.9,cont:"africa"},
+{c:"Mauritania",v:836,lat:21,lon:-10.9,cont:"africa"},
+{c:"Mauritius",v:200,lat:-20.3,lon:57.5,cont:"africa"},
+{c:"Mexico",v:5607,lat:23.6,lon:-102.5,cont:"america"},
+{c:"Moldova",v:45,lat:47.4,lon:28.4,cont:"europe"},
+{c:"Mongolia",v:126,lat:46.9,lon:103.8,cont:"asia"},
+{c:"Morocco",v:6276,lat:31.8,lon:-7.1,cont:"africa"},
+{c:"Mozambique",v:971,lat:-18.7,lon:35.5,cont:"africa"},
+{c:"Namibia",v:84,lat:-22.6,lon:17.1,cont:"africa"},
+{c:"Nepal",v:7,lat:28.4,lon:84.1,cont:"asia"},
+{c:"New Zealand",v:607,lat:-41,lon:174,cont:"asia"},
+{c:"Nicaragua",v:311,lat:12.8,lon:-85,cont:"america"},
+{c:"Niger",v:240,lat:17.6,lon:8.1,cont:"africa"},
+{c:"Nigeria",v:6308,lat:9.1,lon:8.7,cont:"africa"},
+{c:"North Macedonia",v:154,lat:41.6,lon:21.7,cont:"europe"},
+{c:"Norway",v:446,lat:60.5,lon:8.5,cont:"europe"},
+{c:"Oman",v:790,lat:21.5,lon:55.9,cont:"asia"},
+{c:"Pakistan",v:3,lat:30.4,lon:69.3,cont:"asia"},
+{c:"Panama",v:163,lat:8.5,lon:-80,cont:"america"},
+{c:"Papua New Guinea",v:306,lat:-6.3,lon:143.9,cont:"asia"},
+{c:"Paraguay",v:7,lat:-23.4,lon:-58.4,cont:"america"},
+{c:"Peru",v:2176,lat:-9.2,lon:-75,cont:"america"},
+{c:"Philippines",v:6351,lat:12.9,lon:122.7,cont:"asia"},
+{c:"Russia",v:300,lat:61,lon:105,cont:"europe"},
+{c:"Rwanda",v:228,lat:-1.9,lon:29.9,cont:"africa"},
+{c:"Saudi Arabia",v:3100,lat:23.9,lon:45,cont:"asia"},
+{c:"Senegal",v:983,lat:14.5,lon:-14.5,cont:"africa"},
+{c:"Serbia",v:19,lat:44,lon:21,cont:"europe"},
+{c:"Sierra Leone",v:139,lat:8.5,lon:-11.8,cont:"africa"},
+{c:"Singapore",v:386,lat:1.3,lon:103.8,cont:"asia"},
+{c:"Somalia",v:926,lat:5.2,lon:46.2,cont:"africa"},
+{c:"South Africa",v:2048,lat:-30,lon:25,cont:"africa"},
+{c:"Sri Lanka",v:1034,lat:7.9,lon:80.7,cont:"asia"},
+{c:"Sudan",v:2640,lat:15.6,lon:30.5,cont:"africa"},
+{c:"Switzerland",v:686,lat:46.8,lon:8.2,cont:"europe"},
+{c:"Syria",v:1400,lat:34.8,lon:38.9,cont:"asia"},
+{c:"Taiwan",v:1376,lat:23.7,lon:121,cont:"asia"},
+{c:"Tajikistan",v:1333,lat:38.8,lon:71,cont:"asia"},
+{c:"Tanzania",v:1284,lat:-6.4,lon:34.9,cont:"africa"},
+{c:"Thailand",v:4684,lat:15.8,lon:101,cont:"asia"},
+{c:"Togo",v:380,lat:8.6,lon:1.2,cont:"africa"},
+{c:"Trinidad and Tobago",v:196,lat:10.7,lon:-61.2,cont:"america"},
+{c:"Tunisia",v:2110,lat:33.8,lon:9.6,cont:"africa"},
+{c:"Turkey",v:3318,lat:38.9,lon:35.2,cont:"asia"},
+{c:"Turkmenistan",v:183,lat:38.9,lon:59.4,cont:"asia"},
+{c:"Uganda",v:525,lat:1.4,lon:32.3,cont:"africa"},
+{c:"Ukraine",v:71,lat:48.4,lon:31.2,cont:"europe"},
+{c:"United Arab Emirates",v:1900,lat:23.4,lon:53.8,cont:"asia"},
+{c:"United Kingdom",v:3805,lat:55,lon:-3,cont:"europe"},
+{c:"United States",v:4054,lat:37.1,lon:-95.7,cont:"america"},
+{c:"Uruguay",v:15,lat:-32.5,lon:-55.8,cont:"america"},
+{c:"Uzbekistan",v:4100,lat:41.4,lon:64.6,cont:"asia"},
+{c:"Venezuela",v:1200,lat:6.4,lon:-66.6,cont:"america"},
+{c:"Vietnam",v:5700,lat:14.1,lon:108.3,cont:"asia"},
+{c:"Yemen",v:3774,lat:15.5,lon:48.5,cont:"asia"},
+{c:"Zambia",v:249,lat:-13.1,lon:27.8,cont:"africa"},
+{c:"Zimbabwe",v:501,lat:-19,lon:30,cont:"africa"}
+];
+
+const data2025export = [
+{c:"Afghanistan",v:0,lat:33.9,lon:67.7,cont:"asia"},
+{c:"Albania",v:4,lat:41.3,lon:20.1,cont:"europe"},
+{c:"Algeria",v:0,lat:28,lon:2.6,cont:"africa"},
+{c:"Angola",v:0,lat:-11.2,lon:17.9,cont:"africa"},
+{c:"Argentina",v:13309,lat:-38.4,lon:-63.6,cont:"america"},
+{c:"Armenia",v:0,lat:40.1,lon:45,cont:"asia"},
+{c:"Australia",v:23654,lat:-25,lon:133,cont:"asia"},
+{c:"Azerbaijan",v:19,lat:40.1,lon:47.5,cont:"asia"},
+{c:"Bahrain",v:0,lat:26,lon:50.5,cont:"asia"},
+{c:"Bangladesh",v:0,lat:23.7,lon:90.4,cont:"asia"},
+{c:"Belarus",v:0,lat:53.7,lon:27.9,cont:"europe"},
+{c:"Benin",v:0,lat:9.3,lon:2.3,cont:"africa"},
+{c:"Bolivia",v:4,lat:-16.3,lon:-63.6,cont:"america"},
+{c:"Bosnia and Herzegovina",v:69,lat:43.9,lon:17.7,cont:"europe"},
+{c:"Brazil",v:1894,lat:-14.2,lon:-51.9,cont:"america"},
+{c:"Burkina Faso",v:0,lat:12.3,lon:-1.5,cont:"africa"},
+{c:"Burma",v:0,lat:21.9,lon:95.9,cont:"asia"},
+{c:"Cameroon",v:0,lat:3.8,lon:11.5,cont:"africa"},
+{c:"Canada",v:29354,lat:56.1,lon:-106.3,cont:"america"},
+{c:"Chad",v:0,lat:15.5,lon:18.7,cont:"africa"},
+{c:"Chile",v:5,lat:-35.7,lon:-71.5,cont:"america"},
+{c:"China",v:1016,lat:35.8,lon:104.1,cont:"asia"},
+{c:"Colombia",v:26,lat:4.5,lon:-74.1,cont:"america"},
+{c:"Congo (Brazzaville)",v:0,lat:-0.2,lon:15.8,cont:"africa"},
+{c:"Congo (Kinshasa)",v:0,lat:-4,lon:21.8,cont:"africa"},
+{c:"Costa Rica",v:41,lat:9.7,lon:-83.8,cont:"america"},
+{c:"Cote d'Ivoire",v:88,lat:7.5,lon:-5.5,cont:"africa"},
+{c:"Cuba",v:0,lat:21.5,lon:-78,cont:"america"},
+{c:"Dominican Republic",v:170,lat:18.7,lon:-70.2,cont:"america"},
+{c:"Ecuador",v:4,lat:-1.8,lon:-78.2,cont:"america"},
+{c:"Egypt",v:2352,lat:26.8,lon:30.8,cont:"africa"},
+{c:"El Salvador",v:50,lat:13.7,lon:-88.9,cont:"america"},
+{c:"Eritrea",v:0,lat:15.3,lon:39.8,cont:"africa"},
+{c:"Ethiopia",v:0,lat:9.1,lon:40.5,cont:"africa"},
+{c:"European Union",v:27917,lat:50,lon:10,cont:"europe"},
+{c:"Fiji",v:0,lat:-17.7,lon:178.1,cont:"asia"},
+{c:"Gabon",v:0,lat:-0.8,lon:11.6,cont:"africa"},
+{c:"Georgia",v:1,lat:41.7,lon:44.8,cont:"asia"},
+{c:"Ghana",v:10,lat:7.9,lon:-1,cont:"africa"},
+{c:"Guatemala",v:52,lat:15.7,lon:-90.2,cont:"america"},
+{c:"Guinea",v:30,lat:9.9,lon:-9.7,cont:"africa"},
+{c:"Guyana",v:3,lat:5,lon:-58.9,cont:"america"},
+{c:"Haiti",v:0,lat:19,lon:-72.7,cont:"america"},
+{c:"Honduras",v:46,lat:14.8,lon:-86.2,cont:"america"},
+{c:"Hong Kong",v:39,lat:22.3,lon:114.2,cont:"asia"},
+{c:"India",v:186,lat:20.6,lon:78.9,cont:"asia"},
+{c:"Indonesia",v:403,lat:-0.8,lon:113.9,cont:"asia"},
+{c:"Iran",v:250,lat:32.4,lon:53.7,cont:"asia"},
+{c:"Iraq",v:20,lat:33,lon:44,cont:"asia"},
+{c:"Israel",v:6,lat:31,lon:35,cont:"asia"},
+{c:"Jamaica",v:4,lat:18.1,lon:-77.3,cont:"america"},
+{c:"Japan",v:335,lat:36.2,lon:138.3,cont:"asia"},
+{c:"Jordan",v:36,lat:31.2,lon:36.5,cont:"asia"},
+{c:"Kazakhstan",v:10194,lat:48,lon:67,cont:"asia"},
+{c:"Kenya",v:29,lat:-0.02,lon:37.9,cont:"africa"},
+{c:"Korea, North",v:0,lat:40.3,lon:127.5,cont:"asia"},
+{c:"Korea, South",v:590,lat:36.5,lon:127.9,cont:"asia"},
+{c:"Kuwait",v:0,lat:29.3,lon:47.5,cont:"asia"},
+{c:"Kyrgyzstan",v:7,lat:41.2,lon:74.7,cont:"asia"},
+{c:"Lebanon",v:0,lat:33.8,lon:35.8,cont:"asia"},
+{c:"Lesotho",v:45,lat:-29.6,lon:28.2,cont:"africa"},
+{c:"Liberia",v:0,lat:6.4,lon:-9.3,cont:"africa"},
+{c:"Libya",v:0,lat:26.3,lon:17.2,cont:"africa"},
+{c:"Malaysia",v:157,lat:4.2,lon:101.9,cont:"asia"},
+{c:"Mauritius",v:26,lat:-20.3,lon:57.5,cont:"africa"},
+{c:"Mexico",v:135,lat:23.6,lon:-102.5,cont:"america"},
+{c:"Moldova",v:770,lat:47.4,lon:28.4,cont:"europe"},
+{c:"Morocco",v:138,lat:31.8,lon:-7.1,cont:"africa"},
+{c:"Mozambique",v:64,lat:-18.7,lon:35.5,cont:"africa"},
+{c:"Namibia",v:33,lat:-22.6,lon:17.1,cont:"africa"},
+{c:"Nepal",v:15,lat:28.4,lon:84.1,cont:"asia"},
+{c:"New Zealand",v:11,lat:-41,lon:174,cont:"asia"},
+{c:"Nicaragua",v:5,lat:12.8,lon:-85,cont:"america"},
+{c:"Nigeria",v:380,lat:9.1,lon:8.7,cont:"africa"},
+{c:"North Macedonia",v:31,lat:41.6,lon:21.7,cont:"europe"},
+{c:"Oman",v:11,lat:21.5,lon:55.9,cont:"asia"},
+{c:"Pakistan",v:500,lat:30.4,lon:69.3,cont:"asia"},
+{c:"Panama",v:3,lat:8.5,lon:-80,cont:"america"},
+{c:"Paraguay",v:603,lat:-23.4,lon:-58.4,cont:"america"},
+{c:"Peru",v:38,lat:-9.2,lon:-75,cont:"america"},
+{c:"Philippines",v:24,lat:12.9,lon:122.7,cont:"asia"},
+{c:"Russia",v:43000,lat:61,lon:105,cont:"europe"},
+{c:"Saudi Arabia",v:110,lat:23.9,lon:45,cont:"asia"},
+{c:"Senegal",v:4,lat:14.5,lon:-14.5,cont:"africa"},
+{c:"Serbia",v:1387,lat:44,lon:21,cont:"europe"},
+{c:"Singapore",v:104,lat:1.3,lon:103.8,cont:"asia"},
+{c:"South Africa",v:261,lat:-30,lon:25,cont:"africa"},
+{c:"Sri Lanka",v:86,lat:7.9,lon:80.7,cont:"asia"},
+{c:"Switzerland",v:28,lat:46.8,lon:8.2,cont:"europe"},
+{c:"Syria",v:25,lat:34.8,lon:38.9,cont:"asia"},
+{c:"Taiwan",v:66,lat:23.7,lon:121,cont:"asia"},
+{c:"Thailand",v:353,lat:15.8,lon:101,cont:"asia"},
+{c:"Tunisia",v:23,lat:33.8,lon:9.6,cont:"africa"},
+{c:"Turkey",v:7282,lat:38.9,lon:35.2,cont:"asia"},
+{c:"Ukraine",v:15751,lat:48.4,lon:31.2,cont:"europe"},
+{c:"United Arab Emirates",v:250,lat:23.4,lon:53.8,cont:"asia"},
+{c:"United Kingdom",v:503,lat:55,lon:-3,cont:"europe"},
+{c:"United States",v:22477,lat:37.1,lon:-95.7,cont:"america"},
+{c:"Uruguay",v:1135,lat:-32.5,lon:-55.8,cont:"america"},
+{c:"Uzbekistan",v:1900,lat:41.4,lon:64.6,cont:"asia"},
+{c:"Vietnam",v:508,lat:14.1,lon:108.3,cont:"asia"},
+{c:"Zambia",v:5,lat:-13.1,lon:27.8,cont:"africa"}
+];
+
+const data2024import = [
+{c:"Afghanistan",v:4000,lat:33.9,lon:67.7,cont:"asia"},
+{c:"Albania",v:276,lat:41.3,lon:20.1,cont:"europe"},
+{c:"Algeria",v:9600,lat:28,lon:2.6,cont:"africa"},
+{c:"Angola",v:978,lat:-11.2,lon:17.9,cont:"africa"},
+{c:"Argentina",v:4,lat:-38.4,lon:-63.6,cont:"america"},
+{c:"Armenia",v:411,lat:40.1,lon:45,cont:"asia"},
+{c:"Australia",v:220,lat:-25,lon:133,cont:"asia"},
+{c:"Azerbaijan",v:1139,lat:40.1,lon:47.5,cont:"asia"},
+{c:"Bahrain",v:173,lat:26,lon:50.5,cont:"asia"},
+{c:"Bangladesh",v:6650,lat:23.7,lon:90.4,cont:"asia"},
+{c:"Belarus",v:350,lat:53.7,lon:27.9,cont:"europe"},
+{c:"Benin",v:301,lat:9.3,lon:2.3,cont:"africa"},
+{c:"Bolivia",v:184,lat:-16.3,lon:-63.6,cont:"america"},
+{c:"Bosnia and Herzegovina",v:372,lat:43.9,lon:17.7,cont:"europe"},
+{c:"Brazil",v:6609,lat:-14.2,lon:-51.9,cont:"america"},
+{c:"Burkina Faso",v:365,lat:12.3,lon:-1.5,cont:"africa"},
+{c:"Burma",v:368,lat:21.9,lon:95.9,cont:"asia"},
+{c:"Cameroon",v:1209,lat:3.8,lon:11.5,cont:"africa"},
+{c:"Canada",v:556,lat:56.1,lon:-106.3,cont:"america"},
+{c:"Chad",v:209,lat:15.5,lon:18.7,cont:"africa"},
+{c:"Chile",v:968,lat:-35.7,lon:-71.5,cont:"america"},
+{c:"China",v:13627,lat:35.8,lon:104.1,cont:"asia"},
+{c:"Colombia",v:1973,lat:4.5,lon:-74.1,cont:"america"},
+{c:"Congo (Brazzaville)",v:254,lat:-0.2,lon:15.8,cont:"africa"},
+{c:"Congo (Kinshasa)",v:620,lat:-4,lon:21.8,cont:"africa"},
+{c:"Costa Rica",v:281,lat:9.7,lon:-83.8,cont:"america"},
+{c:"Cote d'Ivoire",v:803,lat:7.5,lon:-5.5,cont:"africa"},
+{c:"Cuba",v:610,lat:21.5,lon:-78,cont:"america"},
+{c:"Dominican Republic",v:739,lat:18.7,lon:-70.2,cont:"america"},
+{c:"Ecuador",v:1388,lat:-1.8,lon:-78.2,cont:"america"},
+{c:"Egypt",v:12440,lat:26.8,lon:30.8,cont:"africa"},
+{c:"El Salvador",v:421,lat:13.7,lon:-88.9,cont:"america"},
+{c:"Eritrea",v:331,lat:15.3,lon:39.8,cont:"africa"},
+{c:"Ethiopia",v:1700,lat:9.1,lon:40.5,cont:"africa"},
+{c:"European Union",v:12777,lat:50,lon:10,cont:"europe"},
+{c:"Fiji",v:207,lat:-17.7,lon:178.1,cont:"asia"},
+{c:"Gabon",v:115,lat:-0.8,lon:11.6,cont:"africa"},
+{c:"Georgia",v:420,lat:41.7,lon:44.8,cont:"asia"},
+{c:"Ghana",v:927,lat:7.9,lon:-1,cont:"africa"},
+{c:"Guatemala",v:803,lat:15.7,lon:-90.2,cont:"america"},
+{c:"Guinea",v:536,lat:9.9,lon:-9.7,cont:"africa"},
+{c:"Guyana",v:37,lat:5,lon:-58.9,cont:"america"},
+{c:"Haiti",v:500,lat:19,lon:-72.7,cont:"america"},
+{c:"Honduras",v:346,lat:14.8,lon:-86.2,cont:"america"},
+{c:"Hong Kong",v:407,lat:22.3,lon:114.2,cont:"asia"},
+{c:"India",v:126,lat:20.6,lon:78.9,cont:"asia"},
+{c:"Indonesia",v:13015,lat:-0.8,lon:113.9,cont:"asia"},
+{c:"Iran",v:2600,lat:32.4,lon:53.7,cont:"asia"},
+{c:"Iraq",v:2765,lat:33,lon:44,cont:"asia"},
+{c:"Israel",v:2032,lat:31,lon:35,cont:"asia"},
+{c:"Jamaica",v:178,lat:18.1,lon:-77.3,cont:"america"},
+{c:"Japan",v:5346,lat:36.2,lon:138.3,cont:"asia"},
+{c:"Jordan",v:1138,lat:31.2,lon:36.5,cont:"asia"},
+{c:"Kazakhstan",v:2500,lat:48,lon:67,cont:"asia"},
+{c:"Kenya",v:2463,lat:-0.02,lon:37.9,cont:"africa"},
+{c:"Korea, North",v:100,lat:40.3,lon:127.5,cont:"asia"},
+{c:"Korea, South",v:4989,lat:36.5,lon:127.9,cont:"asia"},
+{c:"Kuwait",v:486,lat:29.3,lon:47.5,cont:"asia"},
+{c:"Kyrgyzstan",v:382,lat:41.2,lon:74.7,cont:"asia"},
+{c:"Lebanon",v:700,lat:33.8,lon:35.8,cont:"asia"},
+{c:"Lesotho",v:120,lat:-29.6,lon:28.2,cont:"africa"},
+{c:"Liberia",v:148,lat:6.4,lon:-9.3,cont:"africa"},
+{c:"Libya",v:1701,lat:26.3,lon:17.2,cont:"africa"},
+{c:"Madagascar",v:386,lat:-18.8,lon:46.9,cont:"africa"},
+{c:"Malawi",v:75,lat:-13.3,lon:34.3,cont:"africa"},
+{c:"Malaysia",v:1910,lat:4.2,lon:101.9,cont:"asia"},
+{c:"Mali",v:364,lat:17.6,lon:-3.9,cont:"africa"},
+{c:"Mauritania",v:775,lat:21,lon:-10.9,cont:"africa"},
+{c:"Mauritius",v:157,lat:-20.3,lon:57.5,cont:"africa"},
+{c:"Mexico",v:5292,lat:23.6,lon:-102.5,cont:"america"},
+{c:"Moldova",v:49,lat:47.4,lon:28.4,cont:"europe"},
+{c:"Mongolia",v:166,lat:46.9,lon:103.8,cont:"asia"},
+{c:"Morocco",v:6006,lat:31.8,lon:-7.1,cont:"africa"},
+{c:"Mozambique",v:1050,lat:-18.7,lon:35.5,cont:"africa"},
+{c:"Namibia",v:124,lat:-22.6,lon:17.1,cont:"africa"},
+{c:"Nepal",v:186,lat:28.4,lon:84.1,cont:"asia"},
+{c:"New Zealand",v:712,lat:-41,lon:174,cont:"asia"},
+{c:"Nicaragua",v:216,lat:12.8,lon:-85,cont:"america"},
+{c:"Niger",v:142,lat:17.6,lon:8.1,cont:"africa"},
+{c:"Nigeria",v:5105,lat:9.1,lon:8.7,cont:"africa"},
+{c:"North Macedonia",v:172,lat:41.6,lon:21.7,cont:"europe"},
+{c:"Norway",v:445,lat:60.5,lon:8.5,cont:"europe"},
+{c:"Oman",v:801,lat:21.5,lon:55.9,cont:"asia"},
+{c:"Pakistan",v:3590,lat:30.4,lon:69.3,cont:"asia"},
+{c:"Panama",v:164,lat:8.5,lon:-80,cont:"america"},
+{c:"Papua New Guinea",v:419,lat:-6.3,lon:143.9,cont:"asia"},
+{c:"Paraguay",v:5,lat:-23.4,lon:-58.4,cont:"america"},
+{c:"Peru",v:2101,lat:-9.2,lon:-75,cont:"america"},
+{c:"Philippines",v:6915,lat:12.9,lon:122.7,cont:"asia"},
+{c:"Russia",v:300,lat:61,lon:105,cont:"europe"},
+{c:"Rwanda",v:123,lat:-1.9,lon:29.9,cont:"africa"},
+{c:"Saudi Arabia",v:3890,lat:23.9,lon:45,cont:"asia"},
+{c:"Senegal",v:906,lat:14.5,lon:-14.5,cont:"africa"},
+{c:"Serbia",v:21,lat:44,lon:21,cont:"europe"},
+{c:"Sierra Leone",v:121,lat:8.5,lon:-11.8,cont:"africa"},
+{c:"Singapore",v:404,lat:1.3,lon:103.8,cont:"asia"},
+{c:"Somalia",v:984,lat:5.2,lon:46.2,cont:"africa"},
+{c:"South Africa",v:2129,lat:-30,lon:25,cont:"africa"},
+{c:"Sri Lanka",v:904,lat:7.9,lon:80.7,cont:"asia"},
+{c:"Sudan",v:2280,lat:15.6,lon:30.5,cont:"africa"},
+{c:"Switzerland",v:482,lat:46.8,lon:8.2,cont:"europe"},
+{c:"Syria",v:1400,lat:34.8,lon:38.9,cont:"asia"},
+{c:"Taiwan",v:1353,lat:23.7,lon:121,cont:"asia"},
+{c:"Tajikistan",v:1180,lat:38.8,lon:71,cont:"asia"},
+{c:"Tanzania",v:1248,lat:-6.4,lon:34.9,cont:"africa"},
+{c:"Thailand",v:3316,lat:15.8,lon:101,cont:"asia"},
+{c:"Togo",v:361,lat:8.6,lon:1.2,cont:"africa"},
+{c:"Trinidad and Tobago",v:117,lat:10.7,lon:-61.2,cont:"america"},
+{c:"Tunisia",v:1829,lat:33.8,lon:9.6,cont:"africa"},
+{c:"Turkey",v:9350,lat:38.9,lon:35.2,cont:"asia"},
+{c:"Turkmenistan",v:425,lat:38.9,lon:59.4,cont:"asia"},
+{c:"Uganda",v:402,lat:1.4,lon:32.3,cont:"africa"},
+{c:"Ukraine",v:57,lat:48.4,lon:31.2,cont:"europe"},
+{c:"United Arab Emirates",v:1930,lat:23.4,lon:53.8,cont:"asia"},
+{c:"United Kingdom",v:3136,lat:55,lon:-3,cont:"europe"},
+{c:"United States",v:3750,lat:37.1,lon:-95.7,cont:"america"},
+{c:"Uruguay",v:12,lat:-32.5,lon:-55.8,cont:"america"},
+{c:"Uzbekistan",v:3616,lat:41.4,lon:64.6,cont:"asia"},
+{c:"Venezuela",v:1563,lat:6.4,lon:-66.6,cont:"america"},
+{c:"Vietnam",v:5403,lat:14.1,lon:108.3,cont:"asia"},
+{c:"Yemen",v:3994,lat:15.5,lon:48.5,cont:"asia"},
+{c:"Zambia",v:121,lat:-13.1,lon:27.8,cont:"africa"},
+{c:"Zimbabwe",v:332,lat:-19,lon:30,cont:"africa"}
+];
+
+const data2024export = [
+{c:"Afghanistan",v:0,lat:33.9,lon:67.7,cont:"asia"},
+{c:"Albania",v:4,lat:41.3,lon:20.1,cont:"europe"},
+{c:"Algeria",v:0,lat:28,lon:2.6,cont:"africa"},
+{c:"Angola",v:0,lat:-11.2,lon:17.9,cont:"africa"},
+{c:"Argentina",v:8234,lat:-38.4,lon:-63.6,cont:"america"},
+{c:"Armenia",v:0,lat:40.1,lon:45,cont:"asia"},
+{c:"Australia",v:19839,lat:-25,lon:133,cont:"asia"},
+{c:"Azerbaijan",v:8,lat:40.1,lon:47.5,cont:"asia"},
+{c:"Bahrain",v:0,lat:26,lon:50.5,cont:"asia"},
+{c:"Bangladesh",v:0,lat:23.7,lon:90.4,cont:"asia"},
+{c:"Belarus",v:0,lat:53.7,lon:27.9,cont:"europe"},
+{c:"Benin",v:0,lat:9.3,lon:2.3,cont:"africa"},
+{c:"Bolivia",v:3,lat:-16.3,lon:-63.6,cont:"america"},
+{c:"Bosnia and Herzegovina",v:82,lat:43.9,lon:17.7,cont:"europe"},
+{c:"Brazil",v:2812,lat:-14.2,lon:-51.9,cont:"america"},
+{c:"Burkina Faso",v:0,lat:12.3,lon:-1.5,cont:"africa"},
+{c:"Burma",v:0,lat:21.9,lon:95.9,cont:"asia"},
+{c:"Cameroon",v:0,lat:3.8,lon:11.5,cont:"africa"},
+{c:"Canada",v:25439,lat:56.1,lon:-106.3,cont:"america"},
+{c:"Chad",v:0,lat:15.5,lon:18.7,cont:"africa"},
+{c:"Chile",v:5,lat:-35.7,lon:-71.5,cont:"america"},
+{c:"China",v:1012,lat:35.8,lon:104.1,cont:"asia"},
+{c:"Colombia",v:18,lat:4.5,lon:-74.1,cont:"america"},
+{c:"Congo (Brazzaville)",v:0,lat:-0.2,lon:15.8,cont:"africa"},
+{c:"Congo (Kinshasa)",v:0,lat:-4,lon:21.8,cont:"africa"},
+{c:"Costa Rica",v:41,lat:9.7,lon:-83.8,cont:"america"},
+{c:"Cote d'Ivoire",v:75,lat:7.5,lon:-5.5,cont:"africa"},
+{c:"Cuba",v:0,lat:21.5,lon:-78,cont:"america"},
+{c:"Dominican Republic",v:160,lat:18.7,lon:-70.2,cont:"america"},
+{c:"Ecuador",v:3,lat:-1.8,lon:-78.2,cont:"america"},
+{c:"Egypt",v:1851,lat:26.8,lon:30.8,cont:"africa"},
+{c:"El Salvador",v:49,lat:13.7,lon:-88.9,cont:"america"},
+{c:"Eritrea",v:0,lat:15.3,lon:39.8,cont:"africa"},
+{c:"Ethiopia",v:0,lat:9.1,lon:40.5,cont:"africa"},
+{c:"European Union",v:38001,lat:50,lon:10,cont:"europe"},
+{c:"Fiji",v:0,lat:-17.7,lon:178.1,cont:"asia"},
+{c:"Gabon",v:0,lat:-0.8,lon:11.6,cont:"africa"},
+{c:"Georgia",v:1,lat:41.7,lon:44.8,cont:"asia"},
+{c:"Ghana",v:15,lat:7.9,lon:-1,cont:"africa"},
+{c:"Guatemala",v:46,lat:15.7,lon:-90.2,cont:"america"},
+{c:"Guinea",v:62,lat:9.9,lon:-9.7,cont:"africa"},
+{c:"Guyana",v:4,lat:5,lon:-58.9,cont:"america"},
+{c:"Haiti",v:0,lat:19,lon:-72.7,cont:"america"},
+{c:"Honduras",v:35,lat:14.8,lon:-86.2,cont:"america"},
+{c:"Hong Kong",v:39,lat:22.3,lon:114.2,cont:"asia"},
+{c:"India",v:338,lat:20.6,lon:78.9,cont:"asia"},
+{c:"Indonesia",v:391,lat:-0.8,lon:113.9,cont:"asia"},
+{c:"Iran",v:200,lat:32.4,lon:53.7,cont:"asia"},
+{c:"Iraq",v:0,lat:33,lon:44,cont:"asia"},
+{c:"Israel",v:6,lat:31,lon:35,cont:"asia"},
+{c:"Jamaica",v:3,lat:18.1,lon:-77.3,cont:"america"},
+{c:"Japan",v:309,lat:36.2,lon:138.3,cont:"asia"},
+{c:"Jordan",v:36,lat:31.2,lon:36.5,cont:"asia"},
+{c:"Kazakhstan",v:7825,lat:48,lon:67,cont:"asia"},
+{c:"Kenya",v:82,lat:-0.02,lon:37.9,cont:"africa"},
+{c:"Korea, North",v:0,lat:40.3,lon:127.5,cont:"asia"},
+{c:"Korea, South",v:501,lat:36.5,lon:127.9,cont:"asia"},
+{c:"Kuwait",v:0,lat:29.3,lon:47.5,cont:"asia"},
+{c:"Kyrgyzstan",v:8,lat:41.2,lon:74.7,cont:"asia"},
+{c:"Lebanon",v:0,lat:33.8,lon:35.8,cont:"asia"},
+{c:"Lesotho",v:45,lat:-29.6,lon:28.2,cont:"africa"},
+{c:"Liberia",v:0,lat:6.4,lon:-9.3,cont:"africa"},
+{c:"Libya",v:0,lat:26.3,lon:17.2,cont:"africa"},
+{c:"Malaysia",v:154,lat:4.2,lon:101.9,cont:"asia"},
+{c:"Mauritius",v:25,lat:-20.3,lon:57.5,cont:"africa"},
+{c:"Mexico",v:850,lat:23.6,lon:-102.5,cont:"america"},
+{c:"Moldova",v:1306,lat:47.4,lon:28.4,cont:"europe"},
+{c:"Mongolia",v:3,lat:46.9,lon:103.8,cont:"asia"},
+{c:"Morocco",v:125,lat:31.8,lon:-7.1,cont:"africa"},
+{c:"Mozambique",v:56,lat:-18.7,lon:35.5,cont:"africa"},
+{c:"Namibia",v:29,lat:-22.6,lon:17.1,cont:"africa"},
+{c:"Nepal",v:14,lat:28.4,lon:84.1,cont:"asia"},
+{c:"New Zealand",v:10,lat:-41,lon:174,cont:"asia"},
+{c:"Nicaragua",v:10,lat:12.8,lon:-85,cont:"america"},
+{c:"Niger",v:0,lat:17.6,lon:8.1,cont:"africa"},
+{c:"Nigeria",v:350,lat:9.1,lon:8.7,cont:"africa"},
+{c:"North Macedonia",v:31,lat:41.6,lon:21.7,cont:"europe"},
+{c:"Oman",v:29,lat:21.5,lon:55.9,cont:"asia"},
+{c:"Pakistan",v:500,lat:30.4,lon:69.3,cont:"asia"},
+{c:"Panama",v:4,lat:8.5,lon:-80,cont:"america"},
+{c:"Paraguay",v:383,lat:-23.4,lon:-58.4,cont:"america"},
+{c:"Peru",v:45,lat:-9.2,lon:-75,cont:"america"},
+{c:"Philippines",v:24,lat:12.9,lon:122.7,cont:"asia"},
+{c:"Russia",v:55500,lat:61,lon:105,cont:"europe"},
+{c:"Saudi Arabia",v:132,lat:23.9,lon:45,cont:"asia"},
+{c:"Senegal",v:17,lat:14.5,lon:-14.5,cont:"africa"},
+{c:"Serbia",v:1345,lat:44,lon:21,cont:"europe"},
+{c:"Singapore",v:117,lat:1.3,lon:103.8,cont:"asia"},
+{c:"Somalia",v:5,lat:5.2,lon:46.2,cont:"africa"},
+{c:"South Africa",v:250,lat:-30,lon:25,cont:"africa"},
+{c:"Sri Lanka",v:81,lat:7.9,lon:80.7,cont:"asia"},
+{c:"Switzerland",v:29,lat:46.8,lon:8.2,cont:"europe"},
+{c:"Syria",v:70,lat:34.8,lon:38.9,cont:"asia"},
+{c:"Taiwan",v:72,lat:23.7,lon:121,cont:"asia"},
+{c:"Thailand",v:334,lat:15.8,lon:101,cont:"asia"},
+{c:"Tunisia",v:21,lat:33.8,lon:9.6,cont:"africa"},
+{c:"Turkey",v:9950,lat:38.9,lon:35.2,cont:"asia"},
+{c:"Ukraine",v:18577,lat:48.4,lon:31.2,cont:"europe"},
+{c:"United Arab Emirates",v:250,lat:23.4,lon:53.8,cont:"asia"},
+{c:"United Kingdom",v:569,lat:55,lon:-3,cont:"europe"},
+{c:"United States",v:19212,lat:37.1,lon:-95.7,cont:"america"},
+{c:"Uruguay",v:1456,lat:-32.5,lon:-55.8,cont:"america"},
+{c:"Uzbekistan",v:1500,lat:41.4,lon:64.6,cont:"asia"},
+{c:"Vietnam",v:412,lat:14.1,lon:108.3,cont:"asia"},
+{c:"Zambia",v:3,lat:-13.1,lon:27.8,cont:"africa"},
+{c:"Zimbabwe",v:0,lat:-19,lon:30,cont:"africa"}
+];
+
+
+const data2023import = [
+{c:"Afghanistan",v:4350,lat:33.9,lon:67.7,cont:"asia"},
+{c:"Albania",v:212,lat:41.3,lon:20.1,cont:"europe"},
+{c:"Algeria",v:8600,lat:28,lon:2.6,cont:"africa"},
+{c:"Angola",v:912,lat:-11.2,lon:17.9,cont:"africa"},
+{c:"Argentina",v:3,lat:-38.4,lon:-63.6,cont:"america"},
+{c:"Armenia",v:478,lat:40.1,lon:45,cont:"asia"},
+{c:"Australia",v:197,lat:-25,lon:133,cont:"asia"},
+{c:"Azerbaijan",v:1491,lat:40.1,lon:47.5,cont:"asia"},
+{c:"Bahrain",v:146,lat:26,lon:50.5,cont:"asia"},
+{c:"Bangladesh",v:5120,lat:23.7,lon:90.4,cont:"asia"},
+{c:"Barbados",v:20,lat:13.2,lon:-59.5,cont:"america"},
+{c:"Belarus",v:100,lat:53.7,lon:27.9,cont:"europe"},
+{c:"Benin",v:332,lat:9.3,lon:2.3,cont:"africa"},
+{c:"Bhutan",v:10,lat:27.5,lon:90.4,cont:"asia"},
+{c:"Bolivia",v:181,lat:-16.3,lon:-63.6,cont:"america"},
+{c:"Bosnia and Herzegovina",v:311,lat:43.9,lon:17.7,cont:"europe"},
+{c:"Brazil",v:4678,lat:-14.2,lon:-51.9,cont:"america"},
+{c:"Burkina Faso",v:312,lat:12.3,lon:-1.5,cont:"africa"},
+{c:"Burma",v:332,lat:21.9,lon:95.9,cont:"asia"},
+{c:"Cameroon",v:1016,lat:3.8,lon:11.5,cont:"africa"},
+{c:"Canada",v:552,lat:56.1,lon:-106.3,cont:"america"},
+{c:"Chad",v:175,lat:15.5,lon:18.7,cont:"africa"},
+{c:"Chile",v:1188,lat:-35.7,lon:-71.5,cont:"america"},
+{c:"China",v:13282,lat:35.8,lon:104.1,cont:"asia"},
+{c:"Colombia",v:2036,lat:4.5,lon:-74.1,cont:"america"},
+{c:"Congo (Brazzaville)",v:281,lat:-0.2,lon:15.8,cont:"africa"},
+{c:"Congo (Kinshasa)",v:490,lat:-4,lon:21.8,cont:"africa"},
+{c:"Costa Rica",v:267,lat:9.7,lon:-83.8,cont:"america"},
+{c:"Cote d'Ivoire",v:680,lat:7.5,lon:-5.5,cont:"africa"},
+{c:"Cuba",v:470,lat:21.5,lon:-78,cont:"america"},
+{c:"Dominican Republic",v:712,lat:18.7,lon:-70.2,cont:"america"},
+{c:"Ecuador",v:1464,lat:-1.8,lon:-78.2,cont:"america"},
+{c:"Egypt",v:11218,lat:26.8,lon:30.8,cont:"africa"},
+{c:"El Salvador",v:493,lat:13.7,lon:-88.9,cont:"america"},
+{c:"Eritrea",v:176,lat:15.3,lon:39.8,cont:"africa"},
+{c:"Ethiopia",v:950,lat:9.1,lon:40.5,cont:"africa"},
+{c:"European Union",v:12228,lat:50,lon:10,cont:"europe"},
+{c:"Fiji",v:165,lat:-17.7,lon:178.1,cont:"asia"},
+{c:"Gabon",v:152,lat:-0.8,lon:11.6,cont:"africa"},
+{c:"Georgia",v:491,lat:41.7,lon:44.8,cont:"asia"},
+{c:"Ghana",v:752,lat:7.9,lon:-1,cont:"africa"},
+{c:"Guatemala",v:629,lat:15.7,lon:-90.2,cont:"america"},
+{c:"Guinea",v:522,lat:9.9,lon:-9.7,cont:"africa"},
+{c:"Guyana",v:60,lat:5,lon:-58.9,cont:"america"},
+{c:"Haiti",v:405,lat:19,lon:-72.7,cont:"america"},
+{c:"Honduras",v:341,lat:14.8,lon:-86.2,cont:"america"},
+{c:"Hong Kong",v:394,lat:22.3,lon:114.2,cont:"asia"},
+{c:"India",v:42,lat:20.6,lon:78.9,cont:"asia"},
+{c:"Indonesia",v:9446,lat:-0.8,lon:113.9,cont:"asia"},
+{c:"Iran",v:4500,lat:32.4,lon:53.7,cont:"asia"},
+{c:"Iraq",v:3972,lat:33,lon:44,cont:"asia"},
+{c:"Israel",v:2050,lat:31,lon:35,cont:"asia"},
+{c:"Jamaica",v:198,lat:18.1,lon:-77.3,cont:"america"},
+{c:"Japan",v:5452,lat:36.2,lon:138.3,cont:"asia"},
+{c:"Jordan",v:1062,lat:31.2,lon:36.5,cont:"asia"},
+{c:"Kazakhstan",v:4000,lat:48,lon:67,cont:"asia"},
+{c:"Kenya",v:2198,lat:-0.02,lon:37.9,cont:"africa"},
+{c:"Korea, North",v:100,lat:40.3,lon:127.5,cont:"asia"},
+{c:"Korea, South",v:4533,lat:36.5,lon:127.9,cont:"asia"},
+{c:"Kuwait",v:476,lat:29.3,lon:47.5,cont:"asia"},
+{c:"Kyrgyzstan",v:350,lat:41.2,lon:74.7,cont:"asia"},
+{c:"Lebanon",v:638,lat:33.8,lon:35.8,cont:"asia"},
+{c:"Lesotho",v:120,lat:-29.6,lon:28.2,cont:"africa"},
+{c:"Liberia",v:45,lat:6.4,lon:-9.3,cont:"africa"},
+{c:"Libya",v:1578,lat:26.3,lon:17.2,cont:"africa"},
+{c:"Madagascar",v:285,lat:-18.8,lon:46.9,cont:"africa"},
+{c:"Malawi",v:63,lat:-13.3,lon:34.3,cont:"africa"},
+{c:"Malaysia",v:1801,lat:4.2,lon:101.9,cont:"asia"},
+{c:"Mali",v:383,lat:17.6,lon:-3.9,cont:"africa"},
+{c:"Mauritania",v:598,lat:21,lon:-10.9,cont:"africa"},
+{c:"Mauritius",v:148,lat:-20.3,lon:57.5,cont:"africa"},
+{c:"Mexico",v:5232,lat:23.6,lon:-102.5,cont:"america"},
+{c:"Moldova",v:83,lat:47.4,lon:28.4,cont:"europe"},
+{c:"Mongolia",v:45,lat:46.9,lon:103.8,cont:"asia"},
+{c:"Morocco",v:6240,lat:31.8,lon:-7.1,cont:"africa"},
+{c:"Mozambique",v:782,lat:-18.7,lon:35.5,cont:"africa"},
+{c:"Namibia",v:137,lat:-22.6,lon:17.1,cont:"africa"},
+{c:"Nepal",v:46,lat:28.4,lon:84.1,cont:"asia"},
+{c:"New Zealand",v:757,lat:-41,lon:174,cont:"asia"},
+{c:"Nicaragua",v:181,lat:12.8,lon:-85,cont:"america"},
+{c:"Niger",v:245,lat:17.6,lon:8.1,cont:"africa"},
+{c:"Nigeria",v:4703,lat:9.1,lon:8.7,cont:"africa"},
+{c:"North Macedonia",v:173,lat:41.6,lon:21.7,cont:"europe"},
+{c:"Norway",v:282,lat:60.5,lon:8.5,cont:"europe"},
+{c:"Oman",v:710,lat:21.5,lon:55.9,cont:"asia"},
+{c:"Pakistan",v:2680,lat:30.4,lon:69.3,cont:"asia"},
+{c:"Panama",v:181,lat:8.5,lon:-80,cont:"america"},
+{c:"Papua New Guinea",v:278,lat:-6.3,lon:143.9,cont:"asia"},
+{c:"Paraguay",v:5,lat:-23.4,lon:-58.4,cont:"america"},
+{c:"Peru",v:1906,lat:-9.2,lon:-75,cont:"america"},
+{c:"Philippines",v:5750,lat:12.9,lon:122.7,cont:"asia"},
+{c:"Russia",v:300,lat:61,lon:105,cont:"europe"},
+{c:"Rwanda",v:153,lat:-1.9,lon:29.9,cont:"africa"},
+{c:"Saudi Arabia",v:5260,lat:23.9,lon:45,cont:"asia"},
+{c:"Senegal",v:849,lat:14.5,lon:-14.5,cont:"africa"},
+{c:"Serbia",v:14,lat:44,lon:21,cont:"europe"},
+{c:"Sierra Leone",v:103,lat:8.5,lon:-11.8,cont:"africa"},
+{c:"Singapore",v:394,lat:1.3,lon:103.8,cont:"asia"},
+{c:"Somalia",v:778,lat:5.2,lon:46.2,cont:"africa"},
+{c:"South Africa",v:1837,lat:-30,lon:25,cont:"africa"},
+{c:"Sri Lanka",v:1077,lat:7.9,lon:80.7,cont:"asia"},
+{c:"Sudan",v:2276,lat:15.6,lon:30.5,cont:"africa"},
+{c:"Switzerland",v:622,lat:46.8,lon:8.2,cont:"europe"},
+{c:"Syria",v:1800,lat:34.8,lon:38.9,cont:"asia"},
+{c:"Taiwan",v:1273,lat:23.7,lon:121,cont:"asia"},
+{c:"Tajikistan",v:1126,lat:38.8,lon:71,cont:"asia"},
+{c:"Tanzania",v:1157,lat:-6.4,lon:34.9,cont:"africa"},
+{c:"Thailand",v:3163,lat:15.8,lon:101,cont:"asia"},
+{c:"Togo",v:267,lat:8.6,lon:1.2,cont:"africa"},
+{c:"Trinidad and Tobago",v:115,lat:10.7,lon:-61.2,cont:"america"},
+{c:"Tunisia",v:1943,lat:33.8,lon:9.6,cont:"africa"},
+{c:"Turkey",v:12072,lat:38.9,lon:35.2,cont:"asia"},
+{c:"Turkmenistan",v:479,lat:38.9,lon:59.4,cont:"asia"},
+{c:"Uganda",v:603,lat:1.4,lon:32.3,cont:"africa"},
+{c:"Ukraine",v:83,lat:48.4,lon:31.2,cont:"europe"},
+{c:"United Arab Emirates",v:1944,lat:23.4,lon:53.8,cont:"asia"},
+{c:"United Kingdom",v:2030,lat:55,lon:-3,cont:"europe"},
+{c:"United States",v:3309,lat:37.1,lon:-95.7,cont:"america"},
+{c:"Uruguay",v:14,lat:-32.5,lon:-55.8,cont:"america"},
+{c:"Uzbekistan",v:3869,lat:41.4,lon:64.6,cont:"asia"},
+{c:"Venezuela",v:1308,lat:6.4,lon:-66.6,cont:"america"},
+{c:"Vietnam",v:4317,lat:14.1,lon:108.3,cont:"asia"},
+{c:"Yemen",v:4145,lat:15.5,lon:48.5,cont:"asia"},
+{c:"Zambia",v:64,lat:-13.1,lon:27.8,cont:"africa"},
+{c:"Zimbabwe",v:317,lat:-19,lon:30,cont:"africa"}
+];
+
+const data2023export = [
+{c:"Afghanistan",v:0,lat:33.9,lon:67.7,cont:"asia"},
+{c:"Albania",v:0,lat:41.3,lon:20.1,cont:"europe"},
+{c:"Algeria",v:0,lat:28,lon:2.6,cont:"africa"},
+{c:"Angola",v:0,lat:-11.2,lon:17.9,cont:"africa"},
+{c:"Argentina",v:3662,lat:-38.4,lon:-63.6,cont:"america"},
+{c:"Armenia",v:0,lat:40.1,lon:45,cont:"asia"},
+{c:"Australia",v:31825,lat:-25,lon:133,cont:"asia"},
+{c:"Azerbaijan",v:5,lat:40.1,lon:47.5,cont:"asia"},
+{c:"Bahrain",v:0,lat:26,lon:50.5,cont:"asia"},
+{c:"Bangladesh",v:0,lat:23.7,lon:90.4,cont:"asia"},
+{c:"Barbados",v:0,lat:13.2,lon:-59.5,cont:"america"},
+{c:"Belarus",v:60,lat:53.7,lon:27.9,cont:"europe"},
+{c:"Benin",v:0,lat:9.3,lon:2.3,cont:"africa"},
+{c:"Bhutan",v:0,lat:27.5,lon:90.4,cont:"asia"},
+{c:"Bolivia",v:2,lat:-16.3,lon:-63.6,cont:"america"},
+{c:"Bosnia and Herzegovina",v:31,lat:43.9,lon:17.7,cont:"europe"},
+{c:"Brazil",v:2687,lat:-14.2,lon:-51.9,cont:"america"},
+{c:"Burkina Faso",v:0,lat:12.3,lon:-1.5,cont:"africa"},
+{c:"Burma",v:0,lat:21.9,lon:95.9,cont:"asia"},
+{c:"Cameroon",v:0,lat:3.8,lon:11.5,cont:"africa"},
+{c:"Canada",v:25632,lat:56.1,lon:-106.3,cont:"america"},
+{c:"Chad",v:0,lat:15.5,lon:18.7,cont:"africa"},
+{c:"Chile",v:5,lat:-35.7,lon:-71.5,cont:"america"},
+{c:"China",v:946,lat:35.8,lon:104.1,cont:"asia"},
+{c:"Colombia",v:22,lat:4.5,lon:-74.1,cont:"america"},
+{c:"Congo (Brazzaville)",v:0,lat:-0.2,lon:15.8,cont:"africa"},
+{c:"Congo (Kinshasa)",v:0,lat:-4,lon:21.8,cont:"africa"},
+{c:"Costa Rica",v:37,lat:9.7,lon:-83.8,cont:"america"},
+{c:"Cote d'Ivoire",v:68,lat:7.5,lon:-5.5,cont:"africa"},
+{c:"Cuba",v:0,lat:21.5,lon:-78,cont:"america"},
+{c:"Dominican Republic",v:150,lat:18.7,lon:-70.2,cont:"america"},
+{c:"Ecuador",v:2,lat:-1.8,lon:-78.2,cont:"america"},
+{c:"Egypt",v:661,lat:26.8,lon:30.8,cont:"africa"},
+{c:"El Salvador",v:39,lat:13.7,lon:-88.9,cont:"america"},
+{c:"Eritrea",v:0,lat:15.3,lon:39.8,cont:"africa"},
+{c:"Ethiopia",v:0,lat:9.1,lon:40.5,cont:"africa"},
+{c:"European Union",v:35083,lat:50,lon:10,cont:"europe"},
+{c:"Fiji",v:0,lat:-17.7,lon:178.1,cont:"asia"},
+{c:"Gabon",v:0,lat:-0.8,lon:11.6,cont:"africa"},
+{c:"Georgia",v:0,lat:41.7,lon:44.8,cont:"asia"},
+{c:"Ghana",v:17,lat:7.9,lon:-1,cont:"africa"},
+{c:"Guatemala",v:58,lat:15.7,lon:-90.2,cont:"america"},
+{c:"Guinea",v:59,lat:9.9,lon:-9.7,cont:"africa"},
+{c:"Guyana",v:0,lat:5,lon:-58.9,cont:"america"},
+{c:"Haiti",v:0,lat:19,lon:-72.7,cont:"america"},
+{c:"Honduras",v:39,lat:14.8,lon:-86.2,cont:"america"},
+{c:"Hong Kong",v:43,lat:22.3,lon:114.2,cont:"asia"},
+{c:"India",v:5377,lat:20.6,lon:78.9,cont:"asia"},
+{c:"Indonesia",v:331,lat:-0.8,lon:113.9,cont:"asia"},
+{c:"Iran",v:200,lat:32.4,lon:53.7,cont:"asia"},
+{c:"Iraq",v:0,lat:33,lon:44,cont:"asia"},
+{c:"Israel",v:7,lat:31,lon:35,cont:"asia"},
+{c:"Japan",v:293,lat:36.2,lon:138.3,cont:"asia"},
+{c:"Jordan",v:146,lat:31.2,lon:36.5,cont:"asia"},
+{c:"Kazakhstan",v:10874,lat:48.4,lon:67,cont:"asia"},
+{c:"Kenya",v:15,lat:-0.02,lon:37.9,cont:"africa"},
+{c:"Korea, South",v:430,lat:36.5,lon:127.9,cont:"asia"},
+{c:"Lesotho",v:45,lat:-29.6,lon:28.2,cont:"africa"},
+{c:"Malaysia",v:149,lat:4.2,lon:101.9,cont:"asia"},
+{c:"Mexico",v:800,lat:23.6,lon:-102.5,cont:"america"},
+{c:"Moldova",v:455,lat:47.4,lon:28.4,cont:"europe"},
+{c:"Morocco",v:93,lat:31.8,lon:-7.1,cont:"africa"},
+{c:"Mozambique",v:25,lat:-18.7,lon:35.5,cont:"africa"},
+{c:"Namibia",v:39,lat:-22.6,lon:17.1,cont:"africa"},
+{c:"Nepal",v:15,lat:28.4,lon:84.1,cont:"asia"},
+{c:"New Zealand",v:18,lat:-41,lon:174,cont:"asia"},
+{c:"Nigeria",v:400,lat:9.1,lon:8.7,cont:"africa"},
+{c:"North Macedonia",v:6,lat:41.6,lon:21.7,cont:"europe"},
+{c:"Oman",v:17,lat:21.5,lon:55.9,cont:"asia"},
+{c:"Pakistan",v:500,lat:30.4,lon:69.3,cont:"asia"},
+{c:"Paraguay",v:228,lat:-23.4,lon:-58.4,cont:"america"},
+{c:"Peru",v:45,lat:-9.2,lon:-75,cont:"america"},
+{c:"Philippines",v:22,lat:12.9,lon:122.7,cont:"asia"},
+{c:"Russia",v:49000,lat:61,lon:105,cont:"europe"},
+{c:"Saudi Arabia",v:183,lat:23.9,lon:45,cont:"asia"},
+{c:"Senegal",v:25,lat:14.5,lon:-14.5,cont:"africa"},
+{c:"Serbia",v:901,lat:44,lon:21,cont:"europe"},
+{c:"Singapore",v:108,lat:1.3,lon:103.8,cont:"asia"},
+{c:"South Africa",v:291,lat:-30,lon:25,cont:"africa"},
+{c:"Sri Lanka",v:75,lat:7.9,lon:80.7,cont:"asia"},
+{c:"Switzerland",v:24,lat:46.8,lon:8.2,cont:"europe"},
+{c:"Syria",v:50,lat:34.8,lon:38.9,cont:"asia"},
+{c:"Taiwan",v:69,lat:23.7,lon:121,cont:"asia"},
+{c:"Thailand",v:333,lat:15.8,lon:101,cont:"asia"},
+{c:"Tunisia",v:14,lat:33.8,lon:9.6,cont:"africa"},
+{c:"Turkey",v:6875,lat:38.9,lon:35.2,cont:"asia"},
+{c:"Ukraine",v:17122,lat:48.4,lon:31.2,cont:"europe"},
+{c:"United Arab Emirates",v:100,lat:23.4,lon:53.8,cont:"asia"},
+{c:"United Kingdom",v:1906,lat:55,lon:-3,cont:"europe"},
+{c:"United States",v:20700,lat:37.1,lon:-95.7,cont:"america"},
+{c:"Uruguay",v:754,lat:-32.5,lon:-55.8,cont:"america"},
+{c:"Uzbekistan",v:1294,lat:41.4,lon:64.6,cont:"asia"},
+{c:"Vietnam",v:450,lat:14.1,lon:108.3,cont:"asia"},
+{c:"Zimbabwe",v:0,lat:-19,lon:30,cont:"africa"}
+];
+
+
+
+
+
+const data2022import = [
+{c:"Afghanistan",v:4000,lat:33.9,lon:67.7,cont:"asia"},
+{c:"Albania",v:256,lat:41.3,lon:20.1,cont:"europe"},
+{c:"Algeria",v:8500,lat:28,lon:2.6,cont:"africa"},
+{c:"Angola",v:1185,lat:-11.2,lon:17.9,cont:"africa"},
+{c:"Argentina",v:4,lat:-38.4,lon:-63.6,cont:"america"},
+{c:"Armenia",v:393,lat:40.1,lon:45,cont:"asia"},
+{c:"Australia",v:210,lat:-25,lon:133,cont:"asia"},
+{c:"Azerbaijan",v:1197,lat:40.1,lon:47.5,cont:"asia"},
+{c:"Bahrain",v:142,lat:26,lon:50.5,cont:"asia"},
+{c:"Bangladesh",v:6340,lat:23.7,lon:90.4,cont:"asia"},
+{c:"Barbados",v:6,lat:13.2,lon:-59.5,cont:"america"},
+{c:"Belarus",v:350,lat:53.7,lon:27.9,cont:"europe"},
+{c:"Benin",v:365,lat:9.3,lon:2.3,cont:"africa"},
+{c:"Bhutan",v:15,lat:27.5,lon:90.4,cont:"asia"},
+{c:"Bolivia",v:317,lat:-16.3,lon:-63.6,cont:"america"},
+{c:"Bosnia and Herzegovina",v:398,lat:43.9,lon:17.7,cont:"europe"},
+{c:"Brazil",v:6392,lat:-14.2,lon:-51.9,cont:"america"},
+{c:"Burkina Faso",v:338,lat:12.3,lon:-1.5,cont:"africa"},
+{c:"Burma",v:476,lat:21.9,lon:95.9,cont:"asia"},
+{c:"Cameroon",v:995,lat:3.8,lon:11.5,cont:"africa"},
+{c:"Canada",v:552,lat:56.1,lon:-106.3,cont:"america"},
+{c:"Chad",v:200,lat:15.5,lon:18.7,cont:"africa"},
+{c:"Chile",v:1350,lat:-35.7,lon:-71.5,cont:"america"},
+{c:"China",v:9568,lat:35.8,lon:104.1,cont:"asia"},
+{c:"Colombia",v:2057,lat:4.5,lon:-74.1,cont:"america"},
+{c:"Congo (Brazzaville)",v:135,lat:-0.2,lon:15.8,cont:"africa"},
+{c:"Congo (Kinshasa)",v:610,lat:-4,lon:21.8,cont:"africa"},
+{c:"Costa Rica",v:274,lat:9.7,lon:-83.8,cont:"america"},
+{c:"Cote d'Ivoire",v:699,lat:7.5,lon:-5.5,cont:"africa"},
+{c:"Cuba",v:590,lat:21.5,lon:-78,cont:"america"},
+{c:"Dominican Republic",v:605,lat:18.7,lon:-70.2,cont:"america"},
+{c:"Ecuador",v:1206,lat:-1.8,lon:-78.2,cont:"america"},
+{c:"Egypt",v:11256,lat:26.8,lon:30.8,cont:"africa"},
+{c:"El Salvador",v:507,lat:13.7,lon:-88.9,cont:"america"},
+{c:"Eritrea",v:101,lat:15.3,lon:39.8,cont:"africa"},
+{c:"Ethiopia",v:1700,lat:9.1,lon:40.5,cont:"africa"},
+{c:"European Union",v:4631,lat:50,lon:10,cont:"europe"},
+{c:"Fiji",v:203,lat:-17.7,lon:178.1,cont:"asia"},
+{c:"Gabon",v:138,lat:-0.8,lon:11.6,cont:"africa"},
+{c:"Georgia",v:437,lat:41.7,lon:44.8,cont:"asia"},
+{c:"Ghana",v:947,lat:7.9,lon:-1,cont:"africa"},
+{c:"Guatemala",v:628,lat:15.7,lon:-90.2,cont:"america"},
+{c:"Guinea",v:393,lat:9.9,lon:-9.7,cont:"africa"},
+{c:"Guyana",v:42,lat:5,lon:-58.9,cont:"america"},
+{c:"Haiti",v:440,lat:19,lon:-72.7,cont:"america"},
+{c:"Honduras",v:385,lat:14.8,lon:-86.2,cont:"america"},
+{c:"Hong Kong",v:436,lat:22.3,lon:114.2,cont:"asia"},
+{c:"India",v:29,lat:20.6,lon:78.9,cont:"asia"},
+{c:"Indonesia",v:11271,lat:-0.8,lon:113.9,cont:"asia"},
+{c:"Iran",v:7300,lat:32.4,lon:53.7,cont:"asia"},
+{c:"Iraq",v:2605,lat:33,lon:44,cont:"asia"},
+{c:"Israel",v:2128,lat:31,lon:35,cont:"asia"},
+{c:"Jamaica",v:180,lat:18.1,lon:-77.3,cont:"america"},
+{c:"Japan",v:5605,lat:36.2,lon:138.3,cont:"asia"},
+{c:"Jordan",v:1010,lat:31.2,lon:36.5,cont:"asia"},
+{c:"Kazakhstan",v:2500,lat:48,lon:67,cont:"asia"},
+{c:"Kenya",v:2008,lat:-0.02,lon:37.9,cont:"africa"},
+{c:"Korea, North",v:50,lat:40.3,lon:127.5,cont:"asia"},
+{c:"Korea, South",v:5099,lat:36.5,lon:127.9,cont:"asia"},
+{c:"Kuwait",v:440,lat:29.3,lon:47.5,cont:"asia"},
+{c:"Kyrgyzstan",v:375,lat:41.2,lon:74.7,cont:"asia"},
+{c:"Lebanon",v:683,lat:33.8,lon:35.8,cont:"asia"},
+{c:"Lesotho",v:120,lat:-29.6,lon:28.2,cont:"africa"},
+{c:"Liberia",v:70,lat:6.4,lon:-9.3,cont:"africa"},
+{c:"Libya",v:1193,lat:26.3,lon:17.2,cont:"africa"},
+{c:"Madagascar",v:399,lat:-18.8,lon:46.9,cont:"africa"},
+{c:"Malawi",v:32,lat:-13.3,lon:34.3,cont:"africa"},
+{c:"Malaysia",v:2039,lat:4.2,lon:101.9,cont:"asia"},
+{c:"Mali",v:300,lat:17.6,lon:-3.9,cont:"africa"},
+{c:"Mauritania",v:692,lat:21,lon:-10.9,cont:"africa"},
+{c:"Mauritius",v:184,lat:-20.3,lon:57.5,cont:"africa"},
+{c:"Mexico",v:5326,lat:23.6,lon:-102.5,cont:"america"},
+{c:"Moldova",v:41,lat:47.4,lon:28.4,cont:"europe"},
+{c:"Mongolia",v:19,lat:46.9,lon:103.8,cont:"asia"},
+{c:"Morocco",v:4071,lat:31.8,lon:-7.1,cont:"africa"},
+{c:"Mozambique",v:729,lat:-18.7,lon:35.5,cont:"africa"},
+{c:"Namibia",v:135,lat:-22.6,lon:17.1,cont:"africa"},
+{c:"Nepal",v:221,lat:28.4,lon:84.1,cont:"asia"},
+{c:"New Zealand",v:618,lat:-41,lon:174,cont:"asia"},
+{c:"Nicaragua",v:203,lat:12.8,lon:-85,cont:"america"},
+{c:"Niger",v:300,lat:17.6,lon:8.1,cont:"africa"},
+{c:"Nigeria",v:6226,lat:9.1,lon:8.7,cont:"africa"},
+{c:"North Macedonia",v:154,lat:41.6,lon:21.7,cont:"europe"},
+{c:"Norway",v:355,lat:60.5,lon:8.5,cont:"europe"},
+{c:"Oman",v:642,lat:21.5,lon:55.9,cont:"asia"},
+{c:"Pakistan",v:2210,lat:30.4,lon:69.3,cont:"asia"},
+{c:"Panama",v:163,lat:8.5,lon:-80,cont:"america"},
+{c:"Papua New Guinea",v:369,lat:-6.3,lon:143.9,cont:"asia"},
+{c:"Paraguay",v:4,lat:-23.4,lon:-58.4,cont:"america"},
+{c:"Peru",v:1979,lat:-9.2,lon:-75,cont:"america"},
+{c:"Philippines",v:6886,lat:12.9,lon:122.7,cont:"asia"},
+{c:"Russia",v:300,lat:61,lon:105,cont:"europe"},
+{c:"Rwanda",v:179,lat:-1.9,lon:29.9,cont:"africa"},
+{c:"Saudi Arabia",v:3052,lat:23.9,lon:45,cont:"asia"},
+{c:"Senegal",v:894,lat:14.5,lon:-14.5,cont:"africa"},
+{c:"Serbia",v:17,lat:44,lon:21,cont:"europe"},
+{c:"Sierra Leone",v:97,lat:8.5,lon:-11.8,cont:"africa"},
+{c:"Singapore",v:417,lat:1.3,lon:103.8,cont:"asia"},
+{c:"Somalia",v:721,lat:5.2,lon:46.2,cont:"africa"},
+{c:"South Africa",v:1765,lat:-30,lon:25,cont:"africa"},
+{c:"Sri Lanka",v:1129,lat:7.9,lon:80.7,cont:"asia"},
+{c:"Sudan",v:2381,lat:15.6,lon:30.5,cont:"africa"},
+{c:"Switzerland",v:598,lat:46.8,lon:8.2,cont:"europe"},
+{c:"Syria",v:1900,lat:34.8,lon:38.9,cont:"asia"},
+{c:"Taiwan",v:1389,lat:23.7,lon:121,cont:"asia"},
+{c:"Tajikistan",v:1054,lat:38.8,lon:71,cont:"asia"},
+{c:"Tanzania",v:917,lat:-6.4,lon:34.9,cont:"africa"},
+{c:"Thailand",v:2374,lat:15.8,lon:101,cont:"asia"},
+{c:"Togo",v:304,lat:8.6,lon:1.2,cont:"africa"},
+{c:"Trinidad and Tobago",v:133,lat:10.7,lon:-61.2,cont:"america"},
+{c:"Tunisia",v:1797,lat:33.8,lon:9.6,cont:"africa"},
+{c:"Turkey",v:9421,lat:38.9,lon:35.2,cont:"asia"},
+{c:"Turkmenistan",v:515,lat:38.9,lon:59.4,cont:"asia"},
+{c:"Uganda",v:581,lat:1.4,lon:32.3,cont:"africa"},
+{c:"Ukraine",v:97,lat:48.4,lon:31.2,cont:"europe"},
+{c:"United Arab Emirates",v:1547,lat:23.4,lon:53.8,cont:"asia"},
+{c:"United Kingdom",v:2634,lat:55,lon:-3,cont:"europe"},
+{c:"United States",v:2617,lat:37.1,lon:-95.7,cont:"america"},
+{c:"Uruguay",v:14,lat:-32.5,lon:-55.8,cont:"america"},
+{c:"Uzbekistan",v:3318,lat:41.4,lon:64.6,cont:"asia"},
+{c:"Venezuela",v:1301,lat:6.4,lon:-66.6,cont:"america"},
+{c:"Vietnam",v:4517,lat:14.1,lon:108.3,cont:"asia"},
+{c:"Yemen",v:3437,lat:15.5,lon:48.5,cont:"asia"},
+{c:"Zambia",v:28,lat:-13.1,lon:27.8,cont:"africa"},
+{c:"Zimbabwe",v:170,lat:-19,lon:30,cont:"africa"}
+];
+
+const data2022export = [
+{c:"Afghanistan",v:0,lat:33.9,lon:67.7,cont:"asia"},
+{c:"Albania",v:0,lat:41.3,lon:20.1,cont:"europe"},
+{c:"Algeria",v:3,lat:28,lon:2.6,cont:"africa"},
+{c:"Angola",v:0,lat:-11.2,lon:17.9,cont:"africa"},
+{c:"Argentina",v:16000,lat:-38.4,lon:-63.6,cont:"america"},
+{c:"Armenia",v:0,lat:40.1,lon:45,cont:"asia"},
+{c:"Australia",v:27511,lat:-25,lon:133,cont:"asia"},
+{c:"Azerbaijan",v:0,lat:40.1,lon:47.5,cont:"asia"},
+{c:"Bahrain",v:0,lat:26,lon:50.5,cont:"asia"},
+{c:"Bangladesh",v:0,lat:23.7,lon:90.4,cont:"asia"},
+{c:"Barbados",v:0,lat:13.2,lon:-59.5,cont:"america"},
+{c:"Belarus",v:15,lat:53.7,lon:27.9,cont:"europe"},
+{c:"Benin",v:0,lat:9.3,lon:2.3,cont:"africa"},
+{c:"Bhutan",v:0,lat:27.5,lon:90.4,cont:"asia"},
+{c:"Bolivia",v:2,lat:-16.3,lon:-63.6,cont:"america"},
+{c:"Bosnia and Herzegovina",v:60,lat:43.9,lon:17.7,cont:"europe"},
+{c:"Brazil",v:3070,lat:-14.2,lon:-51.9,cont:"america"},
+{c:"Burkina Faso",v:0,lat:12.3,lon:-1.5,cont:"africa"},
+{c:"Burma",v:2,lat:21.9,lon:95.9,cont:"asia"},
+{c:"Cameroon",v:0,lat:3.8,lon:11.5,cont:"africa"},
+{c:"Canada",v:15138,lat:56.1,lon:-106.3,cont:"america"},
+{c:"Chad",v:0,lat:15.5,lon:18.7,cont:"africa"},
+{c:"Chile",v:5,lat:-35.7,lon:-71.5,cont:"america"},
+{c:"China",v:875,lat:35.8,lon:104.1,cont:"asia"},
+{c:"Colombia",v:19,lat:4.5,lon:-74.1,cont:"america"},
+{c:"Congo (Brazzaville)",v:0,lat:-0.2,lon:15.8,cont:"africa"},
+{c:"Congo (Kinshasa)",v:0,lat:-4,lon:21.8,cont:"africa"},
+{c:"Costa Rica",v:35,lat:9.7,lon:-83.8,cont:"america"},
+{c:"Cote d'Ivoire",v:95,lat:7.5,lon:-5.5,cont:"africa"},
+{c:"Cuba",v:0,lat:21.5,lon:-78,cont:"america"},
+{c:"Dominican Republic",v:145,lat:18.7,lon:-70.2,cont:"america"},
+{c:"Ecuador",v:4,lat:-1.8,lon:-78.2,cont:"america"},
+{c:"Egypt",v:300,lat:26.8,lon:30.8,cont:"africa"},
+{c:"El Salvador",v:47,lat:13.7,lon:-88.9,cont:"america"},
+{c:"Eritrea",v:0,lat:15.3,lon:39.8,cont:"africa"},
+{c:"Ethiopia",v:1,lat:9.1,lon:40.5,cont:"africa"},
+{c:"European Union",v:31927,lat:50,lon:10,cont:"europe"},
+{c:"Fiji",v:0,lat:-17.7,lon:178.1,cont:"asia"},
+{c:"Gabon",v:0,lat:-0.8,lon:11.6,cont:"africa"},
+{c:"Ghana",v:63,lat:7.9,lon:-1,cont:"africa"},
+{c:"Guatemala",v:50,lat:15.7,lon:-90.2,cont:"america"},
+{c:"Honduras",v:35,lat:14.8,lon:-86.2,cont:"america"},
+{c:"Hong Kong",v:43,lat:22.3,lon:114.2,cont:"asia"},
+{c:"India",v:8033,lat:20.6,lon:78.9,cont:"asia"},
+{c:"Indonesia",v:346,lat:-0.8,lon:113.9,cont:"asia"},
+{c:"Iran",v:350,lat:32.4,lon:53.7,cont:"asia"},
+{c:"Japan",v:302,lat:36.2,lon:138.3,cont:"asia"},
+{c:"Jordan",v:100,lat:31.2,lon:36.5,cont:"asia"},
+{c:"Kazakhstan",v:8110,lat:48.4,lon:67,cont:"asia"},
+{c:"Kenya",v:5,lat:-0.02,lon:37.9,cont:"africa"},
+{c:"Korea, South",v:442,lat:36.5,lon:127.9,cont:"asia"},
+{c:"Lesotho",v:45,lat:-29.6,lon:28.2,cont:"africa"},
+{c:"Malaysia",v:148,lat:4.2,lon:101.9,cont:"asia"},
+{c:"Mexico",v:924,lat:23.6,lon:-102.5,cont:"america"},
+{c:"Moldova",v:727,lat:47.4,lon:28.4,cont:"europe"},
+{c:"Morocco",v:83,lat:31.8,lon:-7.1,cont:"africa"},
+{c:"Namibia",v:41,lat:-22.6,lon:17.1,cont:"africa"},
+{c:"Nepal",v:12,lat:28.4,lon:84.1,cont:"asia"},
+{c:"New Zealand",v:12,lat:-41,lon:174,cont:"asia"},
+{c:"Nigeria",v:600,lat:9.1,lon:8.7,cont:"africa"},
+{c:"North Macedonia",v:20,lat:41.6,lon:21.7,cont:"europe"},
+{c:"Oman",v:20,lat:21.5,lon:55.9,cont:"asia"},
+{c:"Pakistan",v:500,lat:30.4,lon:69.3,cont:"asia"},
+{c:"Paraguay",v:339,lat:-23.4,lon:-58.4,cont:"america"},
+{c:"Peru",v:46,lat:-9.2,lon:-75,cont:"america"},
+{c:"Philippines",v:41,lat:12.9,lon:122.7,cont:"asia"},
+{c:"Russia",v:34000,lat:61,lon:105,cont:"europe"},
+{c:"Saudi Arabia",v:168,lat:23.9,lon:45,cont:"asia"},
+{c:"Senegal",v:63,lat:14.5,lon:-14.5,cont:"africa"},
+{c:"Serbia",v:1220,lat:44,lon:21,cont:"europe"},
+{c:"Singapore",v:106,lat:1.3,lon:103.8,cont:"asia"},
+{c:"South Africa",v:297,lat:-30,lon:25,cont:"africa"},
+{c:"Sri Lanka",v:133,lat:7.9,lon:80.7,cont:"asia"},
+{c:"Switzerland",v:25,lat:46.8,lon:8.2,cont:"europe"},
+{c:"Syria",v:25,lat:34.8,lon:38.9,cont:"asia"},
+{c:"Taiwan",v:72,lat:23.7,lon:121,cont:"asia"},
+{c:"Thailand",v:324,lat:15.8,lon:101,cont:"asia"},
+{c:"Tunisia",v:20,lat:33.8,lon:9.6,cont:"africa"},
+{c:"Turkey",v:6714,lat:38.9,lon:35.2,cont:"asia"},
+{c:"Ukraine",v:18844,lat:48.4,lon:31.2,cont:"europe"},
+{c:"United Arab Emirates",v:100,lat:23.4,lon:53.8,cont:"asia"},
+{c:"United Kingdom",v:869,lat:55,lon:-3,cont:"europe"},
+{c:"United States",v:21656,lat:37.1,lon:-95.7,cont:"america"},
+{c:"Uruguay",v:707,lat:-32.5,lon:-55.8,cont:"america"},
+{c:"Uzbekistan",v:1312,lat:41.4,lon:64.6,cont:"asia"},
+{c:"Vietnam",v:347,lat:14.1,lon:108.3,cont:"asia"}
+];
+
+
+const data2021import = [
+{c:"Afghanistan",v:3700,lat:33.9,lon:67.7,cont:"asia"},
+{c:"Albania",v:254,lat:41.3,lon:20.1,cont:"europe"},
+{c:"Algeria",v:7680,lat:28,lon:2.6,cont:"africa"},
+{c:"Angola",v:913,lat:-11.2,lon:17.9,cont:"africa"},
+{c:"Argentina",v:6,lat:-38.4,lon:-63.6,cont:"america"},
+{c:"Armenia",v:340,lat:40.1,lon:45,cont:"asia"},
+{c:"Australia",v:198,lat:-25,lon:133,cont:"asia"},
+{c:"Azerbaijan",v:1435,lat:40.1,lon:47.5,cont:"asia"},
+{c:"Bahrain",v:117,lat:26,lon:50.5,cont:"asia"},
+{c:"Bangladesh",v:7200,lat:23.7,lon:90.4,cont:"asia"},
+{c:"Barbados",v:18,lat:13.2,lon:-59.5,cont:"america"},
+{c:"Belarus",v:81,lat:53.7,lon:27.9,cont:"europe"},
+{c:"Benin",v:363,lat:9.3,lon:2.3,cont:"africa"},
+{c:"Bhutan",v:14,lat:27.5,lon:90.4,cont:"asia"},
+{c:"Bolivia",v:548,lat:-16.3,lon:-63.6,cont:"america"},
+{c:"Bosnia and Herzegovina",v:323,lat:43.9,lon:17.7,cont:"europe"},
+{c:"Brazil",v:6395,lat:-14.2,lon:-51.9,cont:"america"},
+{c:"Burkina Faso",v:331,lat:12.3,lon:-1.5,cont:"africa"},
+{c:"Burma",v:460,lat:21.9,lon:95.9,cont:"asia"},
+{c:"Cameroon",v:1025,lat:3.8,lon:11.5,cont:"africa"},
+{c:"Canada",v:546,lat:56.1,lon:-106.3,cont:"america"},
+{c:"Chad",v:200,lat:15.5,lon:18.7,cont:"africa"},
+{c:"Chile",v:1477,lat:-35.7,lon:-71.5,cont:"america"},
+{c:"China",v:10618,lat:35.8,lon:104.1,cont:"asia"},
+{c:"Colombia",v:1906,lat:4.5,lon:-74.1,cont:"america"},
+{c:"Congo (Brazzaville)",v:239,lat:-0.2,lon:15.8,cont:"africa"},
+{c:"Congo (Kinshasa)",v:480,lat:-4,lon:21.8,cont:"africa"},
+{c:"Costa Rica",v:291,lat:9.7,lon:-83.8,cont:"america"},
+{c:"Cote d'Ivoire",v:606,lat:7.5,lon:-5.5,cont:"africa"},
+{c:"Cuba",v:657,lat:21.5,lon:-78,cont:"america"},
+{c:"Dominican Republic",v:627,lat:18.7,lon:-70.2,cont:"america"},
+{c:"Ecuador",v:1430,lat:-1.8,lon:-78.2,cont:"america"},
+{c:"Egypt",v:12149,lat:26.8,lon:30.8,cont:"africa"},
+{c:"El Salvador",v:331,lat:13.7,lon:-88.9,cont:"america"},
+{c:"Eritrea",v:154,lat:15.3,lon:39.8,cont:"africa"},
+{c:"Ethiopia",v:1400,lat:9.1,lon:40.5,cont:"africa"},
+{c:"European Union",v:5390,lat:50,lon:10,cont:"europe"},
+{c:"Fiji",v:145,lat:-17.7,lon:178.1,cont:"asia"},
+{c:"Gabon",v:110,lat:-0.8,lon:11.6,cont:"africa"},
+{c:"Georgia",v:515,lat:41.7,lon:44.8,cont:"asia"},
+{c:"Ghana",v:1107,lat:7.9,lon:-1,cont:"africa"},
+{c:"Guatemala",v:808,lat:15.7,lon:-90.2,cont:"america"},
+{c:"Guinea",v:380,lat:9.9,lon:-9.7,cont:"africa"},
+{c:"Guyana",v:50,lat:5,lon:-58.9,cont:"america"},
+{c:"Haiti",v:397,lat:19,lon:-72.7,cont:"america"},
+{c:"Honduras",v:331,lat:14.8,lon:-86.2,cont:"america"},
+{c:"Hong Kong",v:429,lat:22.3,lon:114.2,cont:"asia"},
+{c:"India",v:18,lat:20.6,lon:78.9,cont:"asia"},
+{c:"Indonesia",v:9995,lat:-0.8,lon:113.9,cont:"asia"},
+{c:"Iran",v:2200,lat:32.4,lon:53.7,cont:"asia"},
+{c:"Iraq",v:2175,lat:33,lon:44,cont:"asia"},
+{c:"Israel",v:1824,lat:31,lon:35,cont:"asia"},
+{c:"Jamaica",v:216,lat:18.1,lon:-77.3,cont:"america"},
+{c:"Japan",v:5493,lat:36.2,lon:138.3,cont:"asia"},
+{c:"Jordan",v:1228,lat:31.2,lon:36.5,cont:"asia"},
+{c:"Kazakhstan",v:1000,lat:48,lon:67,cont:"asia"},
+{c:"Kenya",v:2092,lat:-0.02,lon:37.9,cont:"africa"},
+{c:"Korea, North",v:100,lat:40.3,lon:127.5,cont:"asia"},
+{c:"Korea, South",v:3889,lat:36.5,lon:127.9,cont:"asia"},
+{c:"Kuwait",v:452,lat:29.3,lon:47.5,cont:"asia"},
+{c:"Kyrgyzstan",v:171,lat:41.2,lon:74.7,cont:"asia"},
+{c:"Lebanon",v:781,lat:33.8,lon:35.8,cont:"asia"},
+{c:"Lesotho",v:120,lat:-29.6,lon:28.2,cont:"africa"},
+{c:"Liberia",v:31,lat:6.4,lon:-9.3,cont:"africa"},
+{c:"Libya",v:1455,lat:26.3,lon:17.2,cont:"africa"},
+{c:"Madagascar",v:372,lat:-18.8,lon:46.9,cont:"africa"},
+{c:"Malawi",v:185,lat:-13.3,lon:34.3,cont:"africa"},
+{c:"Malaysia",v:1870,lat:4.2,lon:101.9,cont:"asia"},
+{c:"Mali",v:401,lat:17.6,lon:-3.9,cont:"africa"},
+{c:"Mauritania",v:594,lat:21,lon:-10.9,cont:"africa"},
+{c:"Mauritius",v:131,lat:-20.3,lon:57.5,cont:"africa"},
+{c:"Mexico",v:4724,lat:23.6,lon:-102.5,cont:"america"},
+{c:"Moldova",v:55,lat:47.4,lon:28.4,cont:"europe"},
+{c:"Mongolia",v:291,lat:46.9,lon:103.8,cont:"asia"},
+{c:"Morocco",v:5444,lat:31.8,lon:-7.1,cont:"africa"},
+{c:"Mozambique",v:915,lat:-18.7,lon:35.5,cont:"africa"},
+{c:"Namibia",v:127,lat:-22.6,lon:17.1,cont:"africa"},
+{c:"Nepal",v:407,lat:28.4,lon:84.1,cont:"asia"},
+{c:"New Zealand",v:484,lat:-41,lon:174,cont:"asia"},
+{c:"Nicaragua",v:226,lat:12.8,lon:-85,cont:"america"},
+{c:"Niger",v:275,lat:17.6,lon:8.1,cont:"africa"},
+{c:"Nigeria",v:6586,lat:9.1,lon:8.7,cont:"africa"},
+{c:"North Macedonia",v:136,lat:41.6,lon:21.7,cont:"europe"},
+{c:"Norway",v:369,lat:60.5,lon:8.5,cont:"europe"},
+{c:"Oman",v:594,lat:21.5,lon:55.9,cont:"asia"},
+{c:"Pakistan",v:3617,lat:30.4,lon:69.3,cont:"asia"},
+{c:"Panama",v:184,lat:8.5,lon:-80,cont:"america"},
+{c:"Papua New Guinea",v:325,lat:-6.3,lon:143.9,cont:"asia"},
+{c:"Paraguay",v:3,lat:-23.4,lon:-58.4,cont:"america"},
+{c:"Peru",v:2240,lat:-9.2,lon:-75,cont:"america"},
+{c:"Philippines",v:6105,lat:12.9,lon:122.7,cont:"asia"},
+{c:"Russia",v:400,lat:61,lon:105,cont:"europe"},
+{c:"Rwanda",v:173,lat:-1.9,lon:29.9,cont:"africa"},
+{c:"Saudi Arabia",v:2773,lat:23.9,lon:45,cont:"asia"},
+{c:"Senegal",v:701,lat:14.5,lon:-14.5,cont:"africa"},
+{c:"Serbia",v:16,lat:44,lon:21,cont:"europe"},
+{c:"Sierra Leone",v:96,lat:8.5,lon:-11.8,cont:"africa"},
+{c:"Singapore",v:406,lat:1.3,lon:103.8,cont:"asia"},
+{c:"Somalia",v:679,lat:5.2,lon:46.2,cont:"africa"},
+{c:"South Africa",v:1662,lat:-30,lon:25,cont:"africa"},
+{c:"Sri Lanka",v:1481,lat:7.9,lon:80.7,cont:"asia"},
+{c:"Sudan",v:2064,lat:15.6,lon:30.5,cont:"africa"},
+{c:"Switzerland",v:480,lat:46.8,lon:8.2,cont:"europe"},
+{c:"Syria",v:1700,lat:34.8,lon:38.9,cont:"asia"},
+{c:"Taiwan",v:1386,lat:23.7,lon:121,cont:"asia"},
+{c:"Tajikistan",v:1150,lat:38.8,lon:71,cont:"asia"},
+{c:"Tanzania",v:990,lat:-6.4,lon:34.9,cont:"africa"},
+{c:"Thailand",v:3327,lat:15.8,lon:101,cont:"asia"},
+{c:"Togo",v:337,lat:8.6,lon:1.2,cont:"africa"},
+{c:"Trinidad and Tobago",v:138,lat:10.7,lon:-61.2,cont:"america"},
+{c:"Tunisia",v:1771,lat:33.8,lon:9.6,cont:"africa"},
+{c:"Turkey",v:8081,lat:38.9,lon:35.2,cont:"asia"},
+{c:"Turkmenistan",v:100,lat:38.9,lon:59.4,cont:"asia"},
+{c:"Uganda",v:510,lat:1.4,lon:32.3,cont:"africa"},
+{c:"Ukraine",v:132,lat:48.4,lon:31.2,cont:"europe"},
+{c:"United Arab Emirates",v:1387,lat:23.4,lon:53.8,cont:"asia"},
+{c:"United Kingdom",v:3033,lat:55,lon:-3,cont:"europe"},
+{c:"United States",v:2726,lat:37.1,lon:-95.7,cont:"america"},
+{c:"Uruguay",v:10,lat:-32.5,lon:-55.8,cont:"america"},
+{c:"Uzbekistan",v:3546,lat:41.4,lon:64.6,cont:"asia"},
+{c:"Venezuela",v:1182,lat:6.4,lon:-66.6,cont:"america"},
+{c:"Vietnam",v:3900,lat:14.1,lon:108.3,cont:"asia"},
+{c:"Yemen",v:4058,lat:15.5,lon:48.5,cont:"asia"},
+{c:"Zambia",v:51,lat:-13.1,lon:27.8,cont:"africa"},
+{c:"Zimbabwe",v:221,lat:-19,lon:30,cont:"africa"}
+];
+
+const data2021export = [
+{c:"Afghanistan",v:0,lat:33.9,lon:67.7,cont:"asia"},
+{c:"Albania",v:0,lat:41.3,lon:20.1,cont:"europe"},
+{c:"Algeria",v:3,lat:28,lon:2.6,cont:"africa"},
+{c:"Angola",v:0,lat:-11.2,lon:17.9,cont:"africa"},
+{c:"Argentina",v:11531,lat:-38.4,lon:-63.6,cont:"america"},
+{c:"Armenia",v:0,lat:40.1,lon:45,cont:"asia"},
+{c:"Australia",v:23773,lat:-25,lon:133,cont:"asia"},
+{c:"Azerbaijan",v:0,lat:40.1,lon:47.5,cont:"asia"},
+{c:"Bahrain",v:16,lat:26,lon:50.5,cont:"asia"},
+{c:"Bangladesh",v:0,lat:23.7,lon:90.4,cont:"asia"},
+{c:"Barbados",v:0,lat:13.2,lon:-59.5,cont:"america"},
+{c:"Belarus",v:103,lat:53.7,lon:27.9,cont:"europe"},
+{c:"Benin",v:0,lat:9.3,lon:2.3,cont:"africa"},
+{c:"Bhutan",v:0,lat:27.5,lon:90.4,cont:"asia"},
+{c:"Bolivia",v:2,lat:-16.3,lon:-63.6,cont:"america"},
+{c:"Bosnia and Herzegovina",v:75,lat:43.9,lon:17.7,cont:"europe"},
+{c:"Brazil",v:925,lat:-14.2,lon:-51.9,cont:"america"},
+{c:"Canada",v:26429,lat:56.1,lon:-106.3,cont:"america"},
+{c:"Chile",v:7,lat:-35.7,lon:-71.5,cont:"america"},
+{c:"China",v:763,lat:35.8,lon:104.1,cont:"asia"},
+{c:"Colombia",v:25,lat:4.5,lon:-74.1,cont:"america"},
+{c:"Costa Rica",v:36,lat:9.7,lon:-83.8,cont:"america"},
+{c:"Cote d'Ivoire",v:132,lat:7.5,lon:-5.5,cont:"africa"},
+{c:"Dominican Republic",v:145,lat:18.7,lon:-70.2,cont:"america"},
+{c:"Ecuador",v:2,lat:-1.8,lon:-78.2,cont:"america"},
+{c:"Egypt",v:705,lat:26.8,lon:30.8,cont:"africa"},
+{c:"El Salvador",v:57,lat:13.7,lon:-88.9,cont:"america"},
+{c:"European Union",v:29736,lat:50,lon:10,cont:"europe"},
+{c:"Ghana",v:96,lat:7.9,lon:-1,cont:"africa"},
+{c:"Guatemala",v:45,lat:15.7,lon:-90.2,cont:"america"},
+{c:"Guyana",v:1,lat:5,lon:-58.9,cont:"america"},
+{c:"Honduras",v:31,lat:14.8,lon:-86.2,cont:"america"},
+{c:"Hong Kong",v:48,lat:22.3,lon:114.2,cont:"asia"},
+{c:"India",v:2561,lat:20.6,lon:78.9,cont:"asia"},
+{c:"Indonesia",v:336,lat:-0.8,lon:113.9,cont:"asia"},
+{c:"Iran",v:250,lat:32.4,lon:53.7,cont:"asia"},
+{c:"Israel",v:7,lat:31,lon:35,cont:"asia"},
+{c:"Japan",v:300,lat:36.2,lon:138.3,cont:"asia"},
+{c:"Jordan",v:81,lat:31.2,lon:36.5,cont:"asia"},
+{c:"Kazakhstan",v:8194,lat:48.4,lon:67,cont:"asia"},
+{c:"Kenya",v:5,lat:-0.02,lon:37.9,cont:"africa"},
+{c:"Korea, South",v:390,lat:36.5,lon:127.9,cont:"asia"},
+{c:"Lebanon",v:18,lat:33.8,lon:35.8,cont:"asia"},
+{c:"Lesotho",v:40,lat:-29.6,lon:28.2,cont:"africa"},
+{c:"Malaysia",v:143,lat:4.2,lon:101.9,cont:"asia"},
+{c:"Mauritania",v:1,lat:21,lon:-10.9,cont:"africa"},
+{c:"Mauritius",v:17,lat:-20.3,lon:57.5,cont:"africa"},
+{c:"Mexico",v:612,lat:23.6,lon:-102.5,cont:"america"},
+{c:"Moldova",v:89,lat:47.4,lon:28.4,cont:"europe"},
+{c:"Morocco",v:68,lat:31.8,lon:-7.1,cont:"africa"},
+{c:"Namibia",v:21,lat:-22.6,lon:17.1,cont:"africa"},
+{c:"Nepal",v:15,lat:28.4,lon:84.1,cont:"asia"},
+{c:"New Zealand",v:16,lat:-41,lon:174,cont:"asia"},
+{c:"Nigeria",v:600,lat:9.1,lon:8.7,cont:"africa"},
+{c:"North Macedonia",v:20,lat:41.6,lon:21.7,cont:"europe"},
+{c:"Oman",v:26,lat:21.5,lon:55.9,cont:"asia"},
+{c:"Pakistan",v:500,lat:30.4,lon:69.3,cont:"asia"},
+{c:"Paraguay",v:390,lat:-23.4,lon:-58.4,cont:"america"},
+{c:"Peru",v:56,lat:-9.2,lon:-75,cont:"america"},
+{c:"Philippines",v:65,lat:12.9,lon:122.7,cont:"asia"},
+{c:"Russia",v:39100,lat:61,lon:105,cont:"europe"},
+{c:"Saudi Arabia",v:139,lat:23.9,lon:45,cont:"asia"},
+{c:"Senegal",v:41,lat:14.5,lon:-14.5,cont:"africa"},
+{c:"Serbia",v:961,lat:44,lon:21,cont:"europe"},
+{c:"Singapore",v:149,lat:1.3,lon:103.8,cont:"asia"},
+{c:"South Africa",v:118,lat:-30,lon:25,cont:"africa"},
+{c:"Sri Lanka",v:97,lat:7.9,lon:80.7,cont:"asia"},
+{c:"Sudan",v:5,lat:15.6,lon:30.5,cont:"africa"},
+{c:"Switzerland",v:24,lat:46.8,lon:8.2,cont:"europe"},
+{c:"Syria",v:150,lat:34.8,lon:38.9,cont:"asia"},
+{c:"Taiwan",v:79,lat:23.7,lon:121,cont:"asia"},
+{c:"Thailand",v:311,lat:15.8,lon:101,cont:"asia"},
+{c:"Tunisia",v:28,lat:33.8,lon:9.6,cont:"africa"},
+{c:"Turkey",v:6469,lat:38.9,lon:35.2,cont:"asia"},
+{c:"Ukraine",v:16851,lat:48.4,lon:31.2,cont:"europe"},
+{c:"United Arab Emirates",v:100,lat:23.4,lon:53.8,cont:"asia"},
+{c:"United Kingdom",v:473,lat:55,lon:-3,cont:"europe"},
+{c:"United States",v:27048,lat:37.1,lon:-95.7,cont:"america"},
+{c:"Uruguay",v:542,lat:-32.5,lon:-55.8,cont:"america"},
+{c:"Uzbekistan",v:1056,lat:41.4,lon:64.6,cont:"asia"},
+{c:"Vietnam",v:282,lat:14.1,lon:108.3,cont:"asia"}
+];
+
+``
+
+// =================================================================
+// CONFIGURATION DE LA MAP (FOND CLAIR ET PROPRE)
+// =================================================================
+var map = L.map('map').setView([20, 0], 2);
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap contributors © CARTODB'
+}).addTo(map);
+
+var layerGroup = L.layerGroup().addTo(map);
+var geoJsonLayer;
+let worldGeoJSON = null;
+
+// =================================================================
+// CALCUL DU DÉGRADÉ SÉQUENTIEL (Jaune clair -> Vert foncé)
+// =================================================================
+function getColor(value, min, max) {
+    const range = max - min || 1;
+    const ratio = (value - min) / range;
+
+    // Interpolation exacte basée sur la palette cartographique classique YlGn
+    const r = Math.round(255 - (255 - 0) * ratio);
+    const g = Math.round(255 - (255 - 69) * ratio);
+    const b = Math.round(229 - (229 - 41) * ratio);
+
+    return `rgb(${r},${g},${b})`;
+}
+
+// =================================================================
+// PRINCIPE DE CORRESPONDANCE DES PAYS (GEOJSON <-> DATA)
+// =================================================================
+function getCountryData(feature, filteredDataset) {
+    const geoName = (feature.properties.name || feature.properties.ADMIN || "").toLowerCase().trim();
+    
+    let found = filteredDataset.find(d => {
+        const dName = d.c.toLowerCase().trim();
+        if (geoName === dName) return true;
+        if (dName === "united states" && (geoName.includes("united states") || geoName === "usa")) return true;
+        if (dName === "russia" && (geoName.includes("russia") || geoName.includes("russian"))) return true;
+        if (dName === "united kingdom" && (geoName.includes("united kingdom") || geoName === "uk")) return true;
+        if (dName === "burma" && (geoName === "myanmar" || geoName === "burma")) return true;
+        if (dName === "congo (kinshasa)" && (geoName.includes("congo") && (geoName.includes("dem") || geoName.includes("kinshasa") || geoName.includes("democratic")))) return true;
+        if (dName === "korea, north" && (geoName.includes("korea") && geoName.includes("north"))) return true;
+        if (dName === "korea, south" && (geoName.includes("korea") && geoName.includes("south"))) return true;
+        if (dName === "iran" && geoName.includes("iran")) return true;
+        if (dName === "syria" && geoName.includes("syria")) return true;
+        if (dName === "campuchia" && (geoName === "cambodia" || geoName === "campuchia" || geoName.includes("cambod"))) return true;
+        return false;
+    });
+
+    // Liaison automatique des membres de l'UE à l'entité globale "European Union"
+    if (!found) {
+        const euCountries = [
+            "austria", "belgium", "bulgaria", "croatia", "cyprus", "czech republic", "czechia",
+            "denmark", "estonia", "finland", "france", "germany", "greece", "hungary",
+            "ireland", "italy", "latvia", "lithuania", "luxembourg", "malta", "netherlands",
+            "poland", "portugal", "romania", "slovakia", "slovenia", "spain", "sweden"
+        ];
+        if (euCountries.includes(geoName)) {
+            found = filteredDataset.find(d => d.c === "European Union");
+        }
+    }
+
+    if (!found) {
+        found = filteredDataset.find(d => {
+            const dName = d.c.toLowerCase().trim();
+            return geoName.includes(dName) || dName.includes(geoName);
+        });
+    }
+
+    return found;
+}
+
+// =================================================================
+// ACTION DE MISE À JOUR DE LA CARTE
+// =================================================================
+function updateMap() {
+    if (!worldGeoJSON) return;
+
+    const filterText = document.getElementById("countryFilter").value.toLowerCase();
+    const continent = document.getElementById("continent").value;
+    const year = document.getElementById("year").value;
+// ACTION DE MISE À JOUR DE LA CARTE POUR AJOUTER UNE ANNEE SUIVRE LE MODEL SI DESSOUS
+    let dataset;
+    if (year === "2025i") dataset = data2025import;
+    else if (year === "2024i") dataset = data2024import;
+    else if (year === "2023i") dataset = data2023import;
+    else if (year === "2022i") dataset = data2022import;
+     else if (year === "2021i") dataset = data2021import;
+    else if (year === "2025e") dataset = data2025export;
+    else if (year === "2024e") dataset = data2024export;
+     else if (year === "2023e") dataset = data2023export;
+    else if (year === "2022e") dataset = data2022export;
+    else dataset = data2021export;
+
+    layerGroup.clearLayers();
+
+    const filteredDataset = dataset.filter(d => {
+        if (filterText && !d.c.toLowerCase().includes(filterText)) return false;
+        if (continent !== "world" && d.cont !== continent) return false;
+        return true;
+    });
+
+    if (filteredDataset.length === 0) {
+        document.getElementById("legend-container").innerHTML = "<small style='color:red;'>Aucun résultat</small>";
+        return;
+    }
+
+    const values = filteredDataset.map(d => d.v);
+    const minValue = Math.min(...values);
+    const maxValue = Math.max(...values);
+    const range = maxValue - minValue || 1;
+
+    // Rendu graphique de la légende
+    document.getElementById("legend-container").innerHTML = "";
+    const legend = document.createElement("div");
+    legend.style.display = "flex";
+    legend.style.gap = "12px";
+    legend.style.fontSize = "12px";
+    legend.style.alignItems = "center";
+    legend.style.flexWrap = "wrap";
+
+    const steps = 5;
+    for (let i = 0; i <= steps; i++) {
+        const val = minValue + (range * (i / steps));
+        const color = getColor(val, minValue, maxValue);
+// POUR CHANGER L'UNITE IL FAUT CHANGER LE MHA EN ORANGE EN VOTRE UNITE
+        legend.innerHTML += `
+        <div style="display:flex; align-items:center; gap:4px;">
+            <span style="display:inline-block;width:16px;height:12px;background:${color};border:1px solid #bbb;border-radius:2px;"></span>
+            <span>${Math.round(val).toLocaleString()} 1000Mt</span>
+        </div>`;
+    }
+    document.getElementById("legend-container").appendChild(legend);
+
+    // Injection et construction de la couche géographique choroplèthe
+    geoJsonLayer = L.geoJSON(worldGeoJSON, {
+        style: function(feature) {
+            const countryData = getCountryData(feature, filteredDataset);
+            
+            if (countryData) {
+                return {
+                    fillColor: getColor(countryData.v, minValue, maxValue),
+                    weight: 1,
+                    opacity: 1,
+                    color: '#ffffff', // Lignes séparatrices blanches épurées
+                    fillOpacity: 0.85
+                };
+            } else {
+                return {
+                    fillColor: '#f1f5f9', // Pays hors filtre / sans données en gris très doux
+                    weight: 0.5,
+                    opacity: 1,
+                    color: '#cbd5e1',
+                    fillOpacity: 0.4
+                };
+            }
+        },
+        onEachFeature: function(feature, layer) {
+            const countryData = getCountryData(feature, filteredDataset);
+            const defaultName = feature.properties.name || "Pays non listé";
+            // POUR CHANGER L'UNITE IL FAUT CHANGER LE MHA EN ORANGE EN VOTRE UNITE
+            if (countryData) {
+                layer.bindTooltip(`<b>${countryData.c}</b><br>${countryData.v.toLocaleString()} 1000Mt`, {
+                    sticky: true
+                });
+
+                layer.on({
+                    mouseover: function(e) {
+                        var l = e.target;
+                        l.setStyle({
+                            weight: 2,
+                            color: '#475569',
+                            fillOpacity: 0.95
+                        });
+                        l.bringToFront();
+                    },
+                    mouseout: function(e) {
+                        geoJsonLayer.resetStyle(e.target);
+                    }
+                });
+            } else {
+                layer.bindTooltip(`<b>${defaultName}</b><br><small style="color:#666;">Pas de données</small>`, {
+                    sticky: true
+                });
+            }
+        }
+    }).addTo(layerGroup);
+}
+
+// Écouteurs sur les éléments d'interfaces
+document.getElementById("year").addEventListener("change", updateMap);
+document.getElementById("countryFilter").addEventListener("input", updateMap);
+document.getElementById("continent").addEventListener("change", updateMap);
+
+// Chargement asynchrone sécurisé du fond de plan mondial GeoJSON
+fetch('https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json')
+    .then(response => {
+        if (!response.ok) throw new Error("Erreur réseau lors de la récupération des géométries.");
+        return response.json();
+    })
+    .then(geoData => {
+        worldGeoJSON = geoData;
+        updateMap();
+    })
+    .catch(error => {
+        console.error(error);
+        document.getElementById("legend-container").innerHTML = "<small style='color:red;'>Erreur de chargement des frontières.</small>";
+    });
+
+</script>
+</body>
+</html>
+

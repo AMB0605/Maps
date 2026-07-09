@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Barley Area</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+
+  <!-- TOGGLE MENU -->
+  <input type="checkbox" id="menu-toggle">
+
+  <!-- BOUTON HAMBURGER -->
+  <label for="menu-toggle" class="menu-button" aria-label="Ouvrir le menu">☰</label>
+
+  <!-- MENU LATÉRAL COMPLET -->
+  <nav class="side-menu">
+
+    <!-- LOGO -->
+    <div class="menu-logo">
+      <img src="assets/lglogo.png" alt="Limagrain Europe">
+    </div>
+
+    <ul>
+
+      <!-- ACCUEIL -->
+      <li><a href="../index.html">Home</a></li>
+
+       <!-- CARTES -->
+      <li class="has-submenu">
+
+        <input type="checkbox" id="cartes-toggle">
+        <label for="cartes-toggle" class="submenu-title">
+          Maps <span class="arrow">▼</span>
+        </label>
+
+        <ul class="submenu">
+
+        <!-- ================= BLÉ ================= -->
+            <li class="has-submenu">
+            <input type="checkbox" id="ble-toggle">
+            <label for="ble-toggle" class="submenu-title level-2">
+            World  Wheat <span class="arrow">▼</span>
+            </label>
+            <ul class="submenu">
+              <li><a href="ble.html">Maps</a></li>
+            </ul>
+          </li>
+          </li>
+
+         <!-- ================= EUROPE ================= -->
+          <li class="has-submenu">
+            <input type="checkbox" id="europe-toggle">
+            <label for="europe-toggle" class="submenu-title level-2">
+              Europe Wheat-Barley <span class="arrow">▼</span>
+            </label>
+            <ul class="submenu">
+              <li><a href="map-europe.html">Maps</a></li>
+            </ul>
+          </li>
+
+         <!-- ================= ORGE ================= -->
+          <li class="has-submenu">
+            <input type="checkbox" id="orge-toggle">
+            <label for="orge-toggle" class="submenu-title level-2">
+             World Barley <span class="arrow">▼</span>
+            </label>
+            <ul class="submenu">
+              <li><a href="orge.html">Maps</a></li>
+            </ul>
+          </li>
+
+        </ul>
+      </li>
+
+      </nav>
+
+
+  <!-- OVERLAY POUR FERMER LE MENU -->
+  <label for="menu-toggle" class="menu-overlay"></label>
+
+  <!-- TITRE DE LA PAGE -->
+  <h1>Barley Area</h1>
+</header>
+<main>
+   <section class="section-grid">
+
+  <a href="map-monde-surface-orge.html" class="card-monde">
+    <span>World Maps</span>
+  </a>
+
+  
+
+  <a href="statistiques-surface-orge.html" class="card-statistiques">
+    <span>Stats</span>
+  </a>
+
+</section>
+</main>
+
+<footer>© Limagrain Europe</footer>
+
+</body>
+</html>
+
+

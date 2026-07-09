@@ -1,0 +1,416 @@
+/* ============================================================
+   LIMAGRAIN EUROPE – CSS GLOBAL (VERSION FINALE)
+   Auteur : Projet Front‑End
+   Objectif : Lisible, maintenable, accessible (WCAG AA)
+============================================================ */
+
+/* ============================================================
+   1. VARIABLES GLOBALES (CHARTE LIMAGRAIN)
+============================================================ */
+:root {
+  --green-dark: #006837;
+  --green-medium: #0b8a4a;
+  --green-light: #2fa66a;
+  --green-soft: #E6F2EC;
+
+  --grey-dark: #333;
+  --grey-light: #f5f5f5;
+  --white: #ffffff;
+
+  --font-main: Arial, Helvetica, sans-serif;
+  --radius: 6px;
+  --transition: 0.3s ease;
+}
+
+/* ============================================================
+   2. RESET & BASE
+============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--grey-light);
+  color: var(--grey-dark);
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   3. STRUCTURE PRINCIPALE
+============================================================ */
+header {
+  background-color: var(--green-dark);
+  color: var(--white);
+  text-align: center;
+  padding: 1.5rem;
+}
+
+header h1 {
+  font-size: 1.8rem;
+}
+
+main {
+  flex: 1;
+  padding: 2rem;
+}
+
+footer {
+  background-color: var(--grey-dark);
+  color: var(--white);
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+}
+
+/* ============================================================
+   4. GRILLES & CARTES (INDEX / PAGES)
+============================================================ */
+
+
+/* ============================================================
+   GRILLE DE CARTES – MAX 3 PAR LIGNE
+============================================================ */
+
+.section-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem;
+
+  width: 100%;
+  max-width: 1100px;   /* ✅ empêche 4 cartes sur une ligne */
+  margin: 0 auto;
+  
+background: linear-gradient(
+    to bottom,
+    rgba(0, 104, 55, 0.08),
+    rgba(255, 255, 255, 0.95),
+    rgba(0, 104, 55, 0.08)
+  );
+  
+  
+
+
+
+ margin-top: 3rem;
+  margin-bottom: 3rem;
+
+
+  padding: 4rem 2rem;
+  border-radius: 12px;
+}
+
+
+
+/* ============================================================
+   CARTES – LARGEUR ADAPTATIVE (SUPPRESSION ESPACE BLANC)
+============================================================ */
+
+/* ============================================================
+   FLEXBOX – CARTES CLIQUABLES (3 + 1 RESTAURÉ)
+============================================================ */
+
+.section-grid > a {
+  flex: 1 1 300px;
+  max-width: 340px;
+}
+
+
+/* ============================================================
+   GRILLE DE CARTES – UNIFORME ET FLEXIBLE
+============================================================ */
+
+
+
+.card {
+ 
+  border: 1px solid #ddd;
+  border-radius: var(--radius);
+  padding: 2.5rem;
+  text-align: center;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.card a {
+  text-decoration: none;
+  font-weight: bold;
+  color: var(--green-dark);
+  font-size: 1.2rem;
+}
+
+/* ============================================================
+   5. MENU HAMBURGER (BOUTON)
+============================================================ */
+#menu-toggle {
+  display: none;
+}
+
+.menu-button {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: bold;
+  color: #fff;
+  background-color: var(--green-dark);
+  border-radius: var(--radius);
+  cursor: pointer;
+  z-index: 4000;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+/* ============================================================
+   6. MENU LATERAL – STRUCTURE + DÉGRADÉ LIMAGRAIN FINAL
+============================================================ */
+.side-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 100vh;
+  z-index: 2500;
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255,255,255,0.05),
+      rgba(255,255,255,0.05) 2px,
+      rgba(255,255,255,0.00) 2px,
+      rgba(255,255,255,0.00) 6px
+    ),
+    linear-gradient(
+      to bottom,
+      #00331d 0%,
+      #004d2a 15%,
+      #006837 35%,
+      #0b8a4a 55%,
+      #1b9b5a 75%,
+      #4fd19a 100%
+    );
+  box-shadow: inset -8px 0 20px rgba(0,0,0,0.25);
+}
+
+#menu-toggle:checked ~ .side-menu {
+  transform: translateX(0);
+}
+
+/* ============================================================
+   7. LOGO DANS LE MENU
+============================================================ */
+.menu-logo img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ============================================================
+   8. STRUCTURE DES LISTES
+============================================================ */
+.side-menu ul {
+  list-style: none;
+}
+
+.side-menu a,
+.submenu-title {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem 1rem 2rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+/* ============================================================
+   9. HIÉRARCHIE DES NIVEAUX
+============================================================ */
+.side-menu > ul > li > a,
+.side-menu > ul > li > .submenu-title {
+  background: rgba(0,0,0,0.15);
+}
+
+.level-2 {
+  background: rgba(255,255,255,0.12);
+}
+
+.level-3 {
+  background: rgba(255,255,255,0.2);
+}
+
+.submenu a {
+  background: rgba(255,255,255,0.3);
+  padding-left: 3.5rem;
+  font-size: 0.95rem;
+}
+
+/* ============================================================
+   10. ANIMATION DES SOUS-MENUS
+============================================================ */
+.has-submenu input {
+  display: none;
+}
+
+.submenu {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease;
+}
+
+.has-submenu input:checked ~ .submenu {
+  max-height: 1200px;
+}
+
+/* ============================================================
+   11. FLÈCHES
+============================================================ */
+.arrow {
+  font-size: 0.8rem;
+  transition: transform 0.3s ease;
+}
+
+.has-submenu input:checked + .submenu-title .arrow {
+  transform: rotate(180deg);
+}
+
+/* ============================================================
+   12. OVERLAY
+============================================================ */
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: none;
+  z-index: 2000;
+}
+
+#menu-toggle:checked ~ .menu-overlay {
+  display: block;
+}
+
+/* ============================================================
+   13. CARTES AVEC IMAGE DE FOND
+============================================================ */
+[class^="card-"] {
+  position: relative;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 6px;
+  overflow: hidden;
+  text-align: center;
+}
+
+
+
+[class^="card-"] a,
+[class^="card-"] span {
+  position: relative;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+
+/* ============================================================
+   IMAGES
+============================================================ */
+.card-monde        { background-image: url("../assets/map-monde.jpg"); }
+.card-europe       { background-image: url("../assets/map-europe.jpg"); }
+.card-statistiques { background-image: url("../assets/statistiques.jpg"); }
+.card-surface      { background-image: url("../assets/surface.jpg"); }
+.card-production   { background-image: url("../assets/production.jpg"); }
+.card-importexport { background-image: url("../assets/import-export.jpg"); }
+.card-clients      { background-image: url("../assets/clients.jpg"); }
+.card-ble          { background-image: url("../assets/ble.jpg"); }
+.card-orge         { background-image: url("../assets/orge.jpg"); }
+.card-bledur       { background-image: url("../assets/bledur.jpg"); }
+.card-maps         { background-image: url("../assets/cartes.jpg"); }
+.card-infographies { background-image: url("../assets/infographies.jpg"); }
+
+
+}
+
+/* ============================================================
+   EFFET HOVER – CARTES AVEC IMAGE
+============================================================ */
+
+[class^="card-"] {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+[class^="card-"]:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 28px rgba(0,0,0,0.25);
+}
+
+/* ============================================================
+   CARTES AVEC IMAGE – TAILLE UNIFORME
+============================================================ */
+
+[class^="card-"] {
+  position: relative;
+  height: 220px;              /* ✅ hauteur fixe maîtrisée */
+  min-height: unset;          /* ✅ empêche l’agrandissement */
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  border-radius: 6px;
+  overflow: hidden;
+  text-align: center;
+}
+``
+
+.card-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.card-link span {
+  z-index: 1;
+}
+
+
+
+  
